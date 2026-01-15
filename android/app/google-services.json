@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "341319749744",
+    "project_id": "fertility-app-team-fusion",
+    "storage_bucket": "fertility-app-team-fusion.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341319749744:android:61aa7ab49f0a77752824b5",
+        "android_client_info": {
+          "package_name": "com.example.fertility_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "341319749744-eip4uskilq1v4c4bs37l668e4cpmfnp1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.fertility_tracker",
+            "certificate_hash": "4fb4f17e4adb1677a63d89f2eb74c3ffd7ce029c"
+          }
+        },
+        {
+          "client_id": "341319749744-bk1a80gan5cebprvc3sjkpm8r4pco7u7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCl1X8MsQthJFxoB0sZKuZM1pxk9PatTRg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "341319749744-bk1a80gan5cebprvc3sjkpm8r4pco7u7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "341319749744-mlcmikalo23lcgqndpptvjc8ousi6thh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.fertilityTracker"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

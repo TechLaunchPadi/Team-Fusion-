@@ -1,0 +1,99 @@
+import 'package:fertility_tracker/controller/auth_vm.dart';
+import 'package:fertility_tracker/resources/colors.dart';
+import 'package:fertility_tracker/views/base.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class PrivacySecurityScreen extends StatelessWidget {
+  const PrivacySecurityScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BaseView<AuthViewModel>(
+      builder: (context, model, child) {
+        return Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios,
+                color: AppColors.darkText,
+                size: 20,
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'Privacy & security',
+              style: TextStyle(
+                color: AppColors.darkText,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            centerTitle: true,
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(1),
+              child: Divider(
+                height: 1,
+                color: AppColors.inputSideColor.withOpacity(0.5),
+              ),
+            ),
+          ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(20.w),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: AppColors.inputSideColor.withOpacity(0.5),
+                ),
+              ),
+              child: Column(
+                children: [
+                  _buildOptionRow('Terms of service', () {}),
+                  _buildDivider(),
+                  _buildOptionRow('Privacy policy', () {}),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildOptionRow(String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.darkText,
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 20.sp, color: AppColors.mutedText),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDivider() {
+    return Divider(
+      height: 1,
+      indent: 16.w,
+      endIndent: 0,
+      color: AppColors.inputSideColor.withOpacity(0.5),
+    );
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "fertility-app-team-fusion",
+          "appId": "1:341319749744:android:61aa7ab49f0a77752824b5",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "fertility-app-team-fusion",
+          "appId": "1:341319749744:ios:4c9c912e6c0253d02824b5",
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "fertility-app-team-fusion",
+          "configurations": {
+            "android": "1:341319749744:android:61aa7ab49f0a77752824b5",
+            "ios": "1:341319749744:ios:4c9c912e6c0253d02824b5"
+          }
+        }
+      }
+    }
+  }
+}

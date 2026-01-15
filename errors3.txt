@@ -1,0 +1,33 @@
+Analyzing fertility_tracker...                                  
+
+warning - The include file 'package:flutter_lints/flutter.yaml' in 'C:\Users\Smith\Desktop\fertility_tracker\analysis_options.yaml' can't be found when analyzing 'C:\Users\Smith\Desktop\fertility_tracker' - analysis_options.yaml:10:10 - include_file_not_found
+warning - Unused import: 'dart:math' - lib\data\https.dart:6:8 - unused_import
+warning - Unused import: 'package:fertility_tracker/views/startup/onboarding.dart' - lib\main.dart:10:8 - unused_import
+   info - The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/widgets.dart' - lib\resources\images.dart:1:8 - unnecessary_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screen\ai_assistance_screen.dart:72:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screen\ai_assistance_screen.dart:142:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screen\ai_assistance_screen.dart:158:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screen\home_screen.dart:248:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screen\home_screen.dart:317:50 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screen\home_screen.dart:653:17 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screen\home_screen.dart:654:17 - deprecated_member_use
+warning - The value of the local variable 'cacheKey' isn't used - lib\service\traslation_service.dart:8:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\utils\button.dart:101:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\base.dart:95:45 - deprecated_member_use
+warning - The declaration '_handleNext' isn't referenced - lib\views\startup\firebase_forgot_password_screen.dart:20:8 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\firebase_forgot_password_screen.dart:162:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\firebase_login_screen.dart:360:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\firebase_new_password_screen.dart:200:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\firebase_otp_verification_screen.dart:231:62 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\firebase_otp_verification_screen.dart:322:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\firebase_signup_screen.dart:454:57 - deprecated_member_use
+   info - The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\views\startup\login.dart:3:8 - unnecessary_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\onboarding.dart:327:35 - deprecated_member_use
+warning - Unused import: 'package:fertility_tracker/main.dart' - lib\views\startup\signin_view.dart:2:8 - unused_import
+warning - Unused import: 'package:fertility_tracker/views/startup/onboarding.dart' - lib\views\startup\signin_view.dart:3:8 - unused_import
+warning - Unused import: 'package:fertility_tracker/views/startup/onboarding.dart' - lib\views\startup\signup_view.dart:4:8 - unused_import
+   info - 'required' is deprecated and shouldn't be used. In Dart 2.12 and later, use the built-in `required` keyword to mark a named parameter as required - lib\views\startup\splash.dart:29:6 - deprecated_member_use
+   info - 'required' is deprecated and shouldn't be used. In Dart 2.12 and later, use the built-in `required` keyword to mark a named parameter as required - lib\views\startup\splash.dart:30:6 - deprecated_member_use
+   info - The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\views\startup\verification.dart:6:8 - unnecessary_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\startup\verification.dart:187:47 - deprecated_member_use
+
