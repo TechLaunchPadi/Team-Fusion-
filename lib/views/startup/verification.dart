@@ -97,6 +97,7 @@ class _VerificationViewState extends State<VerificationView> {
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       onModelReady: (model) {
         model.errorMessage = null;
         eMail = widget.email;

@@ -30,6 +30,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: BaseView<AuthViewModel>(
+        autoDispose: false,
         onModelReady: (model) {},
         builder: (context, model, child) {
           return SingleChildScrollView(

@@ -1,4 +1,5 @@
 import 'package:fertility_tracker/controller/fertility_vm.dart'; // Changed VM
+import 'package:fertility_tracker/provider/app_localization.dart';
 import 'package:fertility_tracker/resources/colors.dart';
 import 'package:fertility_tracker/views/base.dart';
 import 'package:fertility_tracker/views/startup/permissions_view.dart';
@@ -6,12 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class CycleDetailsView extends StatelessWidget {
   const CycleDetailsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final localizations = context.watch<AppLocalizations>();
     return BaseView<FertilityViewModel>(
       // Changed VM
       onModelReady: (model) {
@@ -28,7 +31,7 @@ class CycleDetailsView extends StatelessWidget {
             elevation: 0,
             centerTitle: true,
             title: Text(
-              'Your Cycle Details',
+              localizations.translate('your_cycle_details'),
               style: TextStyle(
                 color: const Color(0xFF4A342E), // Browner text from screenshot
                 fontSize: 22.sp,
@@ -41,30 +44,30 @@ class CycleDetailsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildLabel('Last Menstrual Period (LMP)'),
+                _buildLabel(localizations.translate('lmp_label')),
                 Text(
-                  'When did your last period start?',
+                  localizations.translate('lmp_question'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 14.sp),
                 ),
                 SizedBox(height: 12.h),
                 _buildDatePicker(context, model),
                 SizedBox(height: 32.h),
-                _buildLabel('Average Cycle Length'),
+                _buildLabel(localizations.translate('avg_cycle_label')),
                 Text(
-                  'How many days typically pass between periods?',
+                  localizations.translate('avg_cycle_question'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 14.sp),
                 ),
                 SizedBox(height: 12.h),
                 _buildTextField(
                   model,
                   controller: model.cycleLengthController, // Updated controller
-                  hint: 'Enter cycle length (days)',
+                  hint: localizations.translate('cycle_length_hint'),
                   keyboardType: TextInputType.number,
                 ),
                 SizedBox(height: 32.h),
-                _buildLabel('Period Length'),
+                _buildLabel(localizations.translate('period_length_label')),
                 Text(
-                  'How many days does your period usually last?',
+                  localizations.translate('period_length_question'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 14.sp),
                 ),
                 SizedBox(height: 12.h),
@@ -72,7 +75,7 @@ class CycleDetailsView extends StatelessWidget {
                   model,
                   controller:
                       model.periodLengthController, // Updated controller
-                  hint: 'Enter period length (days)',
+                  hint: localizations.translate('period_length_hint'),
                   keyboardType: TextInputType.number,
                 ),
                 SizedBox(height: 32.h),
@@ -83,9 +86,11 @@ class CycleDetailsView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildLabel('Irregular Cycle?'),
+                          _buildLabel(
+                            localizations.translate('irregular_cycle_label'),
+                          ),
                           Text(
-                            'My cycle length varies significantly month-to-month.',
+                            localizations.translate('irregular_cycle_desc'),
                             style: TextStyle(
                               color: AppColors.mutedText,
                               fontSize: 14.sp,
@@ -111,30 +116,35 @@ class CycleDetailsView extends StatelessWidget {
                 ),
                 SizedBox(height: 60.h),
                 ElevatedButton(
-                  onPressed: () async {
-                    if (model.lmpDateController.text.isNotEmpty &&
-                        model.cycleLengthController.text.isNotEmpty &&
-                        model.periodLengthController.text.isNotEmpty) {
-                      await model.saveCycleDetails();
-                      if (context.mounted) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const PermissionsView(),
-                          ),
-                        );
-                      }
-                    }
-                  },
+                  onPressed:
+                      (model.lmpDateController.text.isNotEmpty &&
+                          model.cycleLengthController.text.isNotEmpty &&
+                          model.periodLengthController.text.isNotEmpty)
+                      ? () async {
+                          await model.saveCycleDetails();
+                          if (context.mounted) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const PermissionsView(),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
                         (model.lmpDateController.text.isNotEmpty &&
                             model.cycleLengthController.text.isNotEmpty &&
                             model.periodLengthController.text.isNotEmpty)
-                        ? const Color(
-                            0xFFC7B2A8,
-                          ) // Warm brownish grey from screenshot
+                        ? AppColors.primaryTeal
                         : AppColors.buttonDisabled,
+                    foregroundColor:
+                        (model.lmpDateController.text.isNotEmpty &&
+                            model.cycleLengthController.text.isNotEmpty &&
+                            model.periodLengthController.text.isNotEmpty)
+                        ? Colors.white
+                        : AppColors.mutedText,
                     minimumSize: Size(double.infinity, 56.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -142,7 +152,7 @@ class CycleDetailsView extends StatelessWidget {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Continue',
+                    localizations.translate('continue'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 18.sp,
@@ -204,7 +214,7 @@ class CycleDetailsView extends StatelessWidget {
       decoration: InputDecoration(
         hintText: 'mm/dd/yyyy',
         hintStyle: TextStyle(color: AppColors.mutedText.withOpacity(0.5)),
-        suffixIcon: const Icon(Iconsax.calendar, size: 20),
+        suffixIcon: const Icon(Iconsax.calendar_1, size: 20),
         filled: true,
         fillColor: Colors.white,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),

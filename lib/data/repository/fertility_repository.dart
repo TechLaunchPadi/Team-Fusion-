@@ -3,6 +3,7 @@ import 'package:fertility_tracker/service/model/cycle_model.dart';
 import 'package:fertility_tracker/service/model/period_log.dart';
 import 'package:fertility_tracker/service/model/mood_log.dart';
 import 'package:fertility_tracker/service/model/symptom_log.dart';
+import 'package:fertility_tracker/service/model/voice_log.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class FertilityRepository {
@@ -130,6 +131,38 @@ class FertilityRepository {
         .collection('users')
         .doc(_uid)
         .collection('mood_logs')
+        .doc(id)
+        .delete();
+  }
+
+  // Voice Logs
+  Future<void> addVoiceLog(VoiceLog log) async {
+    await _firestore
+        .collection('users')
+        .doc(_uid)
+        .collection('voice_logs')
+        .add(log.toJson());
+  }
+
+  Stream<List<VoiceLog>> getVoiceLogs() {
+    return _firestore
+        .collection('users')
+        .doc(_uid)
+        .collection('voice_logs')
+        .orderBy('date', descending: true)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => VoiceLog.fromJson(doc.data(), id: doc.id))
+              .toList(),
+        );
+  }
+
+  Future<void> deleteVoiceLog(String id) async {
+    await _firestore
+        .collection('users')
+        .doc(_uid)
+        .collection('voice_logs')
         .doc(id)
         .delete();
   }

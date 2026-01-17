@@ -25,6 +25,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
       backgroundColor: AppColors.white,
       body: BaseView<AuthViewModel>(
         onModelReady: (model) {},
+        autoDispose: false,
         builder: (context, model, child) {
           return SingleChildScrollView(
             child: Form(

@@ -151,6 +151,7 @@ class _FirebaseOtpVerificationScreenState
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       onModelReady: (model) {
         model.errorMessage = null;
         if (widget.isMfa &&

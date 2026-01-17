@@ -6,18 +6,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:fertility_tracker/provider/app_localization.dart';
 
 class LogMoodView extends StatelessWidget {
-  const LogMoodView({super.key});
+  final bool isSelectionOnly;
+  const LogMoodView({super.key, this.isSelectionOnly = false});
 
   @override
   Widget build(BuildContext context) {
+    final localizations = context.watch<AppLocalizations>();
     return BaseView<FertilityViewModel>(
       builder: (context, model, child) {
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.backgroundColor,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.backgroundColor,
             elevation: 0,
             leading: IconButton(
               icon: const Icon(
@@ -28,7 +32,7 @@ class LogMoodView extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
-              'Log Mood',
+              localizations.translate('log_mood'),
               style: TextStyle(
                 color: Colors.black,
                 fontSize: 18.sp,
@@ -56,7 +60,7 @@ class LogMoodView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Date',
+                        localizations.translate('date'),
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: AppColors.darkText,
@@ -71,7 +75,7 @@ class LogMoodView extends StatelessWidget {
                       }),
                       SizedBox(height: 24.h),
                       Text(
-                        'How are you feeling today?',
+                        localizations.translate('how_feeling'),
                         style: TextStyle(
                           fontSize: 15.sp,
                           color: AppColors.darkText,
@@ -79,10 +83,10 @@ class LogMoodView extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 16.h),
-                      _buildMoodGrid(model),
+                      _buildMoodGrid(context, model),
                       SizedBox(height: 30.h),
                       Text(
-                        'Recent Moods',
+                        localizations.translate('recent_moods'),
                         style: TextStyle(
                           fontSize: 15.sp,
                           color: AppColors.darkText,
@@ -90,7 +94,7 @@ class LogMoodView extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 12.h),
-                      _buildRecentMoodsList(model),
+                      _buildRecentMoodsList(context, model),
                       SizedBox(height: 30.h),
                       // Save button moved here
                       SizedBox(
@@ -99,12 +103,18 @@ class LogMoodView extends StatelessWidget {
                           onPressed: model.selectedMoods.isEmpty
                               ? null
                               : () async {
+                                  if (isSelectionOnly) {
+                                    Navigator.pop(context);
+                                    return;
+                                  }
                                   await model.addMoodLog();
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                         content: Text(
-                                          'Moods logged successfully',
+                                          localizations.translate(
+                                            'moods_logged',
+                                          ),
                                         ),
                                       ),
                                     );
@@ -122,7 +132,9 @@ class LogMoodView extends StatelessWidget {
                             elevation: 0,
                           ),
                           child: Text(
-                            'Save',
+                            isSelectionOnly
+                                ? localizations.translate('done')
+                                : localizations.translate('save'),
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -182,15 +194,44 @@ class LogMoodView extends StatelessWidget {
     );
   }
 
-  Widget _buildMoodGrid(FertilityViewModel model) {
+  Widget _buildMoodGrid(BuildContext context, FertilityViewModel model) {
+    final localizations = context.watch<AppLocalizations>();
     final moodData = [
-      {'type': MoodType.happy, 'label': 'Happy', 'emoji': '😊'},
-      {'type': MoodType.sad, 'label': 'Sad', 'emoji': '😢'},
-      {'type': MoodType.anxious, 'label': 'Anxious', 'emoji': '😰'},
-      {'type': MoodType.energetic, 'label': 'Energetic', 'emoji': '⚡'},
-      {'type': MoodType.calm, 'label': 'Calm', 'emoji': '😌'},
-      {'type': MoodType.irritable, 'label': 'Irritable', 'emoji': '😤'},
-      {'type': MoodType.neutral, 'label': 'Neutral', 'emoji': '😐'},
+      {
+        'type': MoodType.happy,
+        'label': localizations.translate('happy'),
+        'emoji': '😊',
+      },
+      {
+        'type': MoodType.sad,
+        'label': localizations.translate('sad'),
+        'emoji': '😢',
+      },
+      {
+        'type': MoodType.anxious,
+        'label': localizations.translate('anxious'),
+        'emoji': '😰',
+      },
+      {
+        'type': MoodType.energetic,
+        'label': localizations.translate('energetic'),
+        'emoji': '⚡',
+      },
+      {
+        'type': MoodType.calm,
+        'label': localizations.translate('calm'),
+        'emoji': '😌',
+      },
+      {
+        'type': MoodType.irritable,
+        'label': localizations.translate('irritable'),
+        'emoji': '😤',
+      },
+      {
+        'type': MoodType.neutral,
+        'label': localizations.translate('neutral'),
+        'emoji': '😐',
+      },
     ];
 
     return GridView.builder(
@@ -276,13 +317,14 @@ class LogMoodView extends StatelessWidget {
     );
   }
 
-  Widget _buildRecentMoodsList(FertilityViewModel model) {
+  Widget _buildRecentMoodsList(BuildContext context, FertilityViewModel model) {
+    final localizations = context.watch<AppLocalizations>();
     if (model.moodLogs.isEmpty) {
       return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 20.h),
           child: Text(
-            "No moods logged recently",
+            localizations.translate("no_moods_logged"),
             style: TextStyle(color: AppColors.mutedText),
           ),
         ),
@@ -325,9 +367,7 @@ class LogMoodView extends StatelessWidget {
         }
 
         final moodNames = log.moods
-            .map(
-              (m) => m.name.substring(0, 1).toUpperCase() + m.name.substring(1),
-            )
+            .map((m) => localizations.translate(m.name))
             .join(', ');
 
         return Container(

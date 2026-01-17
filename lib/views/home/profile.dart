@@ -1,28 +1,32 @@
 import 'package:fertility_tracker/controller/auth_vm.dart';
 import 'package:fertility_tracker/resources/colors.dart';
-import 'package:fertility_tracker/views/base.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+import 'package:fertility_tracker/provider/app_localization.dart';
 import 'package:fertility_tracker/views/home/settings/account_view.dart';
 import 'package:fertility_tracker/views/home/settings/language_view.dart';
 import 'package:fertility_tracker/views/home/settings/notifications_view.dart';
 import 'package:fertility_tracker/views/home/settings/privacy_security_view.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:fertility_tracker/views/base.dart';
 
 class Profile extends StatelessWidget {
   const Profile({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final localization = context.watch<AppLocalizations>();
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.backgroundColor,
             elevation: 0,
             title: Text(
-              'Profile/Setting',
+              localization.translate('profile_settings'),
               style: TextStyle(
                 color: AppColors.darkText,
                 fontSize: 18.sp,
@@ -139,7 +143,7 @@ class Profile extends StatelessWidget {
                     children: [
                       _buildSettingsItem(
                         icon: Iconsax.user,
-                        title: 'Account',
+                        title: localization.translate('account'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -149,7 +153,7 @@ class Profile extends StatelessWidget {
                       ),
                       _buildSettingsItem(
                         icon: Iconsax.notification,
-                        title: 'Notifications',
+                        title: localization.translate('notifications'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -159,7 +163,7 @@ class Profile extends StatelessWidget {
                       ),
                       _buildSettingsItem(
                         icon: Iconsax.global,
-                        title: 'Language',
+                        title: localization.translate('language'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -169,7 +173,7 @@ class Profile extends StatelessWidget {
                       ),
                       _buildSettingsItem(
                         icon: Iconsax.lock,
-                        title: 'Privacy & security',
+                        title: localization.translate('privacy_security'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -194,7 +198,7 @@ class Profile extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'App version',
+                              localization.translate('app_version'),
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
@@ -230,7 +234,7 @@ class Profile extends StatelessWidget {
                               const Icon(Icons.logout, color: Colors.red),
                               SizedBox(width: 8.w),
                               Text(
-                                'Logout',
+                                localization.translate('logout'),
                                 style: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.bold,
@@ -261,7 +265,7 @@ class Profile extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'Are you sure you want to delete your account?',
+                                      localization.translate('delete_confirm'),
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.bold,
@@ -271,7 +275,7 @@ class Profile extends StatelessWidget {
                                     ),
                                     SizedBox(height: 8.h),
                                     Text(
-                                      'This action cannot be undone',
+                                      localization.translate('delete_warning'),
                                       style: TextStyle(
                                         fontSize: 9.sp,
                                         color: AppColors.mutedText,
@@ -303,7 +307,7 @@ class Profile extends StatelessWidget {
                                           ),
                                         ),
                                         child: Text(
-                                          'Delete',
+                                          localization.translate('delete'),
                                           style: TextStyle(
                                             fontSize: 16.sp,
                                             fontWeight: FontWeight.bold,
@@ -332,7 +336,7 @@ class Profile extends StatelessWidget {
                                           ),
                                         ),
                                         child: Text(
-                                          'Cancel',
+                                          localization.translate('cancel'),
                                           style: TextStyle(
                                             fontSize: 16.sp,
                                             fontWeight: FontWeight.bold,
@@ -348,7 +352,7 @@ class Profile extends StatelessWidget {
                           );
                         },
                         child: Text(
-                          'Delete account',
+                          localization.translate('delete_account'),
                           style: TextStyle(
                             color: AppColors.mutedText,
                             decoration: TextDecoration.underline,

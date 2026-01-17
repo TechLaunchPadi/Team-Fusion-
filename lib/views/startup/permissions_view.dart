@@ -22,6 +22,7 @@ class _PermissionsViewState extends State<PermissionsView> {
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,

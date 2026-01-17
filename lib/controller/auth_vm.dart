@@ -726,4 +726,60 @@ class AuthViewModel extends BaseViewModel {
       }
     }
   }
+
+  Future<void> updateName(String fullName) async {
+    startLoader();
+    final result = await firebaseAuthRepo.updateDisplayName(fullName);
+    stopLoader();
+    if (result['success']) {
+      // Update local cache
+      final names = fullName.trim().split(' ');
+      if (names.isNotEmpty) {
+        await cache.setStringPreference('first_name', names[0]);
+        if (names.length > 1) {
+          await cache.setStringPreference(
+            'last_name',
+            names.sublist(1).join(' '),
+          );
+        } else {
+          await cache.setStringPreference('last_name', '');
+        }
+      }
+      showCustomToast(result['message'], toastType: ToastType.success);
+      notifyListeners();
+    } else {
+      showCustomToast(result['message'], toastType: ToastType.error);
+    }
+  }
+
+  Future<void> updateEmailInfo(String newEmail) async {
+    startLoader();
+    final result = await firebaseAuthRepo.updateEmail(newEmail);
+    stopLoader();
+    if (result['success']) {
+      await cache.setStringPreference('email', newEmail);
+      showCustomToast(result['message'], toastType: ToastType.success);
+      notifyListeners();
+    } else {
+      showCustomToast(result['message'], toastType: ToastType.error);
+    }
+  }
+
+  Future<void> updateDOB(String dob) async {
+    await cache.setStringPreference('dob', dob);
+    showCustomToast(
+      "Date of Birth updated successfully",
+      toastType: ToastType.success,
+    );
+    notifyListeners();
+  }
+
+  Future<void> updatePhoneInfo(String phone) async {
+    await cache.setStringPreference('phone_number', phone);
+    showCustomToast(
+      "Phone number updated successfully",
+      toastType: ToastType.success,
+    );
+    notifyListeners();
+  }
 }

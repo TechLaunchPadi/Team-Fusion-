@@ -6,7 +6,7 @@ class PeriodLog {
   final String? id;
   final DateTime startDate;
   final DateTime? endDate;
-  final FlowIntensity intensity;
+  final List<FlowIntensity> intensities;
   final String? notes;
   final DateTime createdAt;
 
@@ -14,7 +14,7 @@ class PeriodLog {
     this.id,
     required this.startDate,
     this.endDate,
-    required this.intensity,
+    required this.intensities,
     this.notes,
     required this.createdAt,
   });
@@ -23,7 +23,7 @@ class PeriodLog {
     return {
       'startDate': Timestamp.fromDate(startDate),
       'endDate': endDate != null ? Timestamp.fromDate(endDate!) : null,
-      'intensity': intensity.name,
+      'intensities': intensities.map((e) => e.name).toList(),
       'notes': notes,
       'createdAt': Timestamp.fromDate(createdAt),
     };
@@ -36,7 +36,11 @@ class PeriodLog {
       endDate: json['endDate'] != null
           ? (json['endDate'] as Timestamp).toDate()
           : null,
-      intensity: FlowIntensity.values.byName(json['intensity'] ?? 'medium'),
+      intensities:
+          (json['intensities'] as List<dynamic>?)
+              ?.map((e) => FlowIntensity.values.byName(e))
+              .toList() ??
+          [FlowIntensity.values.byName(json['intensity'] ?? 'medium')],
       notes: json['notes'],
       createdAt: (json['createdAt'] as Timestamp).toDate(),
     );

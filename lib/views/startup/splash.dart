@@ -1,12 +1,11 @@
 library;
 
 import 'package:fertility_tracker/service/navigation_service.dart';
+import 'package:fertility_tracker/views/startup/firebase_login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:fertility_tracker/resources/colors.dart';
-
-import 'package:fertility_tracker/views/startup/landing_view.dart';
 
 Widget? _home;
 Function? _customFunction;
@@ -21,7 +20,7 @@ TextStyle? _taglineStyle;
 
 enum SplashType { StaticDuration, BackgroundProcess }
 
-Map<int, Widget> _outputAndHome = {0: const LandingView()};
+Map<int, Widget> _outputAndHome = {0: const FirebaseLoginScreen()};
 
 class Splash extends StatefulWidget {
   Splash({

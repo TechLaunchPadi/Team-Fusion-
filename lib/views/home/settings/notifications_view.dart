@@ -20,6 +20,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: Colors.white,

@@ -50,6 +50,7 @@ class _FirebaseSignupScreenState extends State<FirebaseSignupScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       onModelReady: (model) {
         // Clear previous values if any
         model.fname.clear();

@@ -38,6 +38,6 @@ void setupLocator() {
 void registerViewModel() {
   getIt.registerFactory<BaseViewModel>(() => BaseViewModel());
 
-  getIt.registerFactory<AuthViewModel>(() => AuthViewModel());
+  getIt.registerLazySingleton<AuthViewModel>(() => AuthViewModel());
   getIt.registerLazySingleton<FertilityViewModel>(() => FertilityViewModel());
 }

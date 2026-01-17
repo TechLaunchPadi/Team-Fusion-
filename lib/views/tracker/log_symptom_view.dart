@@ -6,18 +6,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:fertility_tracker/provider/app_localization.dart';
 
 class LogSymptomView extends StatelessWidget {
-  const LogSymptomView({super.key});
+  final bool isSelectionOnly;
+  const LogSymptomView({super.key, this.isSelectionOnly = false});
 
   @override
   Widget build(BuildContext context) {
+    final localizations = context.watch<AppLocalizations>();
     return BaseView<FertilityViewModel>(
       builder: (context, model, child) {
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.backgroundColor,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.backgroundColor,
             elevation: 0,
             leading: IconButton(
               icon: const Icon(
@@ -28,7 +32,7 @@ class LogSymptomView extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
-              'Log Symptoms',
+              localizations.translate('log_symptoms'),
               style: TextStyle(
                 color: Colors.black,
                 fontSize: 18.sp,
@@ -56,7 +60,7 @@ class LogSymptomView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Start Date',
+                        localizations.translate('start_date'),
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: AppColors.darkText,
@@ -73,7 +77,7 @@ class LogSymptomView extends StatelessWidget {
                       ),
                       SizedBox(height: 24.h),
                       Text(
-                        'Select Symptoms',
+                        localizations.translate('select_symptoms'),
                         style: TextStyle(
                           fontSize: 15.sp,
                           color: AppColors.darkText,
@@ -81,7 +85,7 @@ class LogSymptomView extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 16.h),
-                      _buildSymptomsList(model),
+                      _buildSymptomsList(context, model),
                     ],
                   ),
                 ),
@@ -111,7 +115,7 @@ class LogSymptomView extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          '${model.selectedSymptoms.length} symptoms selected',
+                          '${model.selectedSymptoms.length} ${localizations.translate('symptoms_selected')}',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 14.sp,
@@ -127,12 +131,18 @@ class LogSymptomView extends StatelessWidget {
                         onPressed: model.selectedSymptoms.isEmpty
                             ? null
                             : () async {
+                                if (isSelectionOnly) {
+                                  Navigator.pop(context);
+                                  return;
+                                }
                                 await model.addSymptomLog();
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Symptoms logged successfully',
+                                        localizations.translate(
+                                          'symptoms_logged',
+                                        ),
                                       ),
                                     ),
                                   );
@@ -149,7 +159,9 @@ class LogSymptomView extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          'Save',
+                          isSelectionOnly
+                              ? localizations.translate('done')
+                              : localizations.translate('save'),
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
@@ -207,18 +219,40 @@ class LogSymptomView extends StatelessWidget {
     );
   }
 
-  Widget _buildSymptomsList(FertilityViewModel model) {
+  Widget _buildSymptomsList(BuildContext context, FertilityViewModel model) {
+    final localizations = context.watch<AppLocalizations>();
     final symptomData = [
-      {'type': SymptomType.acne, 'label': 'Acne'},
-      {'type': SymptomType.fatigue, 'label': 'Fatigue'},
-      {'type': SymptomType.backache, 'label': 'Backache'},
-      {'type': SymptomType.cramps, 'label': 'Cramps'},
-      {'type': SymptomType.headache, 'label': 'Headache'},
-      {'type': SymptomType.bloating, 'label': 'Bloating'},
-      {'type': SymptomType.tenderness, 'label': 'Tenderness'},
-      {'type': SymptomType.nausea, 'label': 'Nausea'},
-      {'type': SymptomType.spotting, 'label': 'Spotting'},
-      {'type': SymptomType.moodSwings, 'label': 'Mood Swings'},
+      {'type': SymptomType.acne, 'label': localizations.translate('acne')},
+      {
+        'type': SymptomType.fatigue,
+        'label': localizations.translate('fatigue'),
+      },
+      {
+        'type': SymptomType.backache,
+        'label': localizations.translate('backache'),
+      },
+      {'type': SymptomType.cramps, 'label': localizations.translate('cramps')},
+      {
+        'type': SymptomType.headache,
+        'label': localizations.translate('headache'),
+      },
+      {
+        'type': SymptomType.bloating,
+        'label': localizations.translate('bloating'),
+      },
+      {
+        'type': SymptomType.tenderness,
+        'label': localizations.translate('tenderness'),
+      },
+      {'type': SymptomType.nausea, 'label': localizations.translate('nausea')},
+      {
+        'type': SymptomType.spotting,
+        'label': localizations.translate('spotting'),
+      },
+      {
+        'type': SymptomType.moodSwings,
+        'label': localizations.translate('mood_swings'),
+      },
     ];
 
     return ListView.separated(
@@ -240,9 +274,7 @@ class LogSymptomView extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
-                color: isSelected
-                    ? const Color(0xFF6D597A)
-                    : AppColors.inputSideColor.withOpacity(0.5),
+                color: isSelected ? const Color(0xFF6D597A) : Color(0xffF1E3DB),
                 width: isSelected ? 2 : 1,
               ),
             ),
@@ -256,8 +288,8 @@ class LogSymptomView extends StatelessWidget {
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF6D597A)
-                          : AppColors.inputSideColor.withOpacity(0.5),
-                      width: 2,
+                          : Color(0xffF1E3DB),
+                      width: 1,
                     ),
                     borderRadius: BorderRadius.circular(4.r),
                   ),

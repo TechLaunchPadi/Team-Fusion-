@@ -1,3 +1,4 @@
+import 'package:fertility_tracker/screen/dashboard_view.dart';
 import 'package:fertility_tracker/service/locator.dart';
 import 'package:fertility_tracker/service/app_cache.dart';
 import 'package:fertility_tracker/service/user_services.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fertility_tracker/resources/colors.dart';
 
-import 'package:fertility_tracker/views/startup/landing_view.dart';
 import 'package:fertility_tracker/views/startup/firebase_login_screen.dart';
 
 import 'splash.dart';
@@ -56,7 +56,7 @@ class SplashView extends StatelessWidget {
       backGroundColor: AppColors.backgroundColor,
       animationEffect: 'slide-up',
       logoSize: 380,
-      home: const LandingView(),
+      home: const FirebaseLoginScreen(),
       customFunction: duringSplash,
       duration: 4000,
       type: SplashType.BackgroundProcess,

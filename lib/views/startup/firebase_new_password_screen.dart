@@ -38,6 +38,7 @@ class _FirebaseNewPasswordScreenState extends State<FirebaseNewPasswordScreen> {
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
       onModelReady: (model) {},
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,

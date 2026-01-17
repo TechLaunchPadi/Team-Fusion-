@@ -12,6 +12,7 @@ import 'package:fertility_tracker/views/startup/splash_view.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:provider/provider.dart';
 
@@ -61,15 +62,27 @@ class _MyAppState extends State<MyApp> {
                   value: getIt<AppLocalizations>(),
                 ),
               ],
-              child: MaterialApp(
-                navigatorKey: getIt<NavigationService>().navigatorKey,
-                scaffoldMessengerKey: getIt<NavigationService>().snackBarKey,
-                debugShowCheckedModeBanner: false,
-                title: "Fertile - U",
-                theme: AppThemes.lightTheme,
-                darkTheme: AppThemes.darkTheme,
-                themeMode: ThemeMode.light,
-                home: const AuthWrapper(),
+              child: Consumer<AppLocalizations>(
+                builder: (context, localization, child) {
+                  return MaterialApp(
+                    navigatorKey: getIt<NavigationService>().navigatorKey,
+                    scaffoldMessengerKey:
+                        getIt<NavigationService>().snackBarKey,
+                    debugShowCheckedModeBanner: false,
+                    title: "Fertile - U",
+                    theme: AppThemes.lightTheme,
+                    darkTheme: AppThemes.darkTheme,
+                    themeMode: ThemeMode.light,
+                    locale: const Locale('en'),
+                    supportedLocales: const [Locale('en')],
+                    localizationsDelegates: const [
+                      GlobalMaterialLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                      GlobalCupertinoLocalizations.delegate,
+                    ],
+                    home: const AuthWrapper(),
+                  );
+                },
               ),
             ),
           );

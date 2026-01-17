@@ -21,17 +21,12 @@ class _FirebaseForgotPasswordScreenState
     if (!_formKey.currentState!.validate()) return;
 
     await model.processForgotPwd();
-
-    // The processForgotPwd in AuthVM currently navigates to ResetPasswordView.
-    // I will need to update AuthVM to navigate to my new screens instead,
-    // or manually navigate here if the model doesn't handle it the way I want.
-    // For now, if the model succeeds, I'll navigate to the OTP screen.
-    // Note: AuthVM processForgotPwd currently calls navigationService.pushAndReplace(ResetPasswordView(email: emailValues))
   }
 
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       onModelReady: (model) {},
       builder: (context, model, child) {
         return Scaffold(

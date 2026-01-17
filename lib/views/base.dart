@@ -20,6 +20,7 @@ class BaseView<T extends BaseViewModel> extends StatefulWidget {
   final Function(T, ApplicationEvent)? onListenForEvent;
   final Function(T)? onModelDispose;
   final Color color;
+  final bool autoDispose;
   const BaseView({
     super.key,
     this.builder,
@@ -27,6 +28,7 @@ class BaseView<T extends BaseViewModel> extends StatefulWidget {
     this.onListenForEvent,
     this.color = AppColors.white,
     this.onModelDispose,
+    this.autoDispose = true,
   });
 
   @override
@@ -71,7 +73,7 @@ class _BaseViewState<T extends BaseViewModel> extends State<BaseView<T>> {
     if (widget.onModelDispose != null) {
       widget.onModelDispose!(model);
     }
-    if (!model.isDisposed) {
+    if (!model.isDisposed && widget.autoDispose) {
       model.dispose(); // Manually dispose since Provider.value doesn't do it
     }
     super.dispose();

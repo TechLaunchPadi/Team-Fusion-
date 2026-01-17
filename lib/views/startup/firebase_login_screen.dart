@@ -30,6 +30,7 @@ class _FirebaseLoginScreenState extends State<FirebaseLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       onModelReady: (model) {
         final savedEmail = model.cache.getStringPreference('remembered_email');
         if (savedEmail != null) {

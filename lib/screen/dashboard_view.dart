@@ -1,7 +1,7 @@
+import 'package:dotted_border/dotted_border.dart';
 import 'package:fertility_tracker/controller/fertility_vm.dart';
 import 'package:fertility_tracker/provider/app_localization.dart';
 import 'package:fertility_tracker/resources/colors.dart';
-import 'package:fertility_tracker/service/app_cache.dart';
 import 'package:fertility_tracker/service/locator.dart';
 import 'package:fertility_tracker/service/fertility_service.dart';
 import 'package:flutter/scheduler.dart';
@@ -16,6 +16,8 @@ import 'package:fertility_tracker/views/tracker/voice_log_view.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:provider/provider.dart';
+import 'package:fertility_tracker/controller/auth_vm.dart';
 
 class DashboardView extends StatelessWidget {
   final AppLocalizations localizations;
@@ -24,11 +26,10 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseView<FertilityViewModel>(
+      autoDispose: false,
       onModelReady: (model) =>
           SchedulerBinding.instance.addPostFrameCallback((_) => model.init()),
       builder: (context, model, child) {
-        final String name =
-            getIt<AppData>().getStringPreference('first_name') ?? 'User';
         final String dateStr = DateFormat(
           'EEEE, MMMM d, yyyy',
         ).format(DateTime.now());
@@ -43,30 +44,37 @@ class DashboardView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              Consumer<AuthViewModel>(
+                builder: (context, authModel, child) {
+                  final String name =
+                      authModel.cache.getStringPreference('first_name') ??
+                      'User';
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Hi $name',
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkText,
-                        ),
-                      ),
-                      Text(
-                        dateStr,
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          color: AppColors.mutedText,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${localizations.translate('hi')} $name',
+                            style: TextStyle(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.darkText,
+                            ),
+                          ),
+                          Text(
+                            dateStr,
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              color: AppColors.mutedText,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
+                  );
+                },
               ),
               SizedBox(height: 24.h),
 
@@ -84,7 +92,7 @@ class DashboardView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Current Cycle',
+                            localizations.translate('current_cycle'),
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: Colors.white.withOpacity(0.9),
@@ -92,7 +100,7 @@ class DashboardView extends StatelessWidget {
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            'Day ${model.currentDay}',
+                            '${localizations.translate('Day')} ${model.currentDay}',
                             style: TextStyle(
                               fontSize: 36.sp,
                               fontWeight: FontWeight.bold,
@@ -101,7 +109,7 @@ class DashboardView extends StatelessWidget {
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            '${model.cycleDetails?.averageCycleLength ?? 28}-day average cycle',
+                            '${model.cycleDetails?.averageCycleLength ?? 28}-${localizations.translate('day')} ${localizations.translate('average_cycle')}',
                             style: TextStyle(
                               fontSize: 13.sp,
                               color: Colors.white.withOpacity(0.8),
@@ -157,7 +165,7 @@ class DashboardView extends StatelessWidget {
                         ),
                         SizedBox(width: 8.w),
                         Text(
-                          'Cycle Predictions',
+                          localizations.translate('cycle_predictions'),
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
@@ -169,10 +177,10 @@ class DashboardView extends StatelessWidget {
                     SizedBox(height: 16.h),
                     if (model.nextPeriod != null)
                       _buildPredictionCard(
-                        'Next Period',
-                        'Expected arrival',
+                        localizations.translate('next_period'),
+                        localizations.translate('expected_arrival'),
                         DateFormat('MMM d, yyyy').format(model.nextPeriod!),
-                        'in ${model.nextPeriod!.difference(DateTime.now()).inDays} days',
+                        'in ${model.nextPeriod!.difference(DateTime.now()).inDays} ${localizations.translate('days')}',
                         const Color(0xFFFDF2F8),
                         const Color(0xFFE84279),
                         Image.asset(
@@ -182,28 +190,13 @@ class DashboardView extends StatelessWidget {
                           height: 20.h,
                         ),
                       ),
-                    SizedBox(height: 12.h),
-                    if (model.ovulationDate != null)
-                      _buildPredictionCard(
-                        'Ovulation',
-                        'Most fertile day',
-                        DateFormat('MMM d, yyyy').format(model.ovulationDate!),
-                        'in ${model.ovulationDate!.difference(DateTime.now()).inDays} days',
-                        const Color(0xFFFEFCE8),
-                        const Color(0xFFFF8904),
-                        Image.asset(
-                          'assets/images/egg.png',
-                          color: Colors.white,
-                          width: 25.sp,
-                          height: 25.h,
-                        ),
-                      ),
+
                     SizedBox(height: 12.h),
                     if (model.fertileWindow != null &&
                         model.fertileWindow!.isNotEmpty)
                       _buildPredictionCard(
-                        'Fertile Window',
-                        'High conception chance',
+                        localizations.translate('fertile_window'),
+                        localizations.translate('conception_chance'),
                         _formatDateRange(
                           model.fertileWindow![0],
                           model.fertileWindow![1],
@@ -249,7 +242,7 @@ class DashboardView extends StatelessWidget {
                         ),
                         SizedBox(width: 8.w),
                         Text(
-                          'Quick Actions',
+                          localizations.translate('quick_actions'),
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
@@ -268,13 +261,13 @@ class DashboardView extends StatelessWidget {
                       childAspectRatio: 1.1,
                       children: [
                         _buildQuickAction(
-                          'Period',
+                          localizations.translate('Period'),
                           'assets/images/period.png',
                           const Color(0xFF6D597A),
                           () => _showPeriodLogDialog(context, model),
                         ),
                         _buildQuickAction(
-                          'Symptoms',
+                          localizations.translate('symptoms'),
                           'assets/images/test.png',
                           const Color(0xFF355070),
                           () => Navigator.push(
@@ -285,7 +278,7 @@ class DashboardView extends StatelessWidget {
                           ),
                         ),
                         _buildQuickAction(
-                          'Voice',
+                          localizations.translate('voice'),
                           'assets/images/record.png',
                           const Color(0xFFB56576),
                           () => Navigator.push(
@@ -296,7 +289,7 @@ class DashboardView extends StatelessWidget {
                           ),
                         ),
                         _buildQuickAction(
-                          'Mood',
+                          localizations.translate('mood'),
                           'assets/images/canl.png',
                           const Color(0xFF457B9D),
                           () => _showMoodLogDialog(context, model),
@@ -337,7 +330,7 @@ class DashboardView extends StatelessWidget {
                             ),
                             SizedBox(width: 8.w),
                             Text(
-                              'Gender Timing',
+                              localizations.translate('gender_timing'),
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.bold,
@@ -346,12 +339,18 @@ class DashboardView extends StatelessWidget {
                             ),
                           ],
                         ),
-                        Text(
-                          'View Calendar',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: const Color(0xFFE86D2A),
-                            fontWeight: FontWeight.w400,
+                        GestureDetector(
+                          onTap: () {
+                            model.setCalendarMode(1);
+                            model.setTabIndex(1);
+                          },
+                          child: Text(
+                            localizations.translate('view_calendar'),
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: const Color(0xFFE86D2A),
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
                       ],
@@ -362,12 +361,12 @@ class DashboardView extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _buildGenderCard(
-                              'Girl Days',
+                              localizations.translate('girl_days'),
                               _formatDateRange(
                                 model.girlDays![0],
                                 model.girlDays![1],
                               ),
-                              '3 days before ovulation',
+                              localizations.translate('3_days_ovulation'),
                               const Color(0xFFF47CC0),
                               const Color(0xFF861043),
                               const Color(0xFF861043),
@@ -376,12 +375,12 @@ class DashboardView extends StatelessWidget {
                           SizedBox(width: 12.w),
                           Expanded(
                             child: _buildGenderCard(
-                              'Boy Days',
+                              localizations.translate('boy_days'),
                               _formatDateRange(
                                 model.boyDays![0],
                                 model.boyDays![1],
                               ),
-                              'On ovulation + 1',
+                              localizations.translate('ovulation_day_plus_1'),
                               const Color(0xFF4176EC),
                               const Color(0xFFEFF6FF),
                               const Color(0xFFDBEAFE),
@@ -410,7 +409,7 @@ class DashboardView extends StatelessWidget {
                           SizedBox(width: 8.w),
                           Expanded(
                             child: Text(
-                              'Based on Shettles Method • Not scientifically guaranteed',
+                              localizations.translate('shettles_disclaimer'),
                               style: TextStyle(
                                 fontSize: 9.sp,
                                 color: const Color(0xFFFFFFFF),
@@ -448,11 +447,17 @@ class DashboardView extends StatelessWidget {
                             fontSize: 13.sp,
                           ),
                         ),
-                        Text(
-                          'View All',
-                          style: TextStyle(
-                            color: Color(0xffE7662E),
-                            fontSize: 11.sp,
+                        GestureDetector(
+                          onTap: () {
+                            model.setCalendarMode(0);
+                            model.setTabIndex(1);
+                          },
+                          child: Text(
+                            localizations.translate('view_all'),
+                            style: TextStyle(
+                              color: Color(0xffE7662E),
+                              fontSize: 11.sp,
+                            ),
                           ),
                         ),
                       ],
@@ -520,7 +525,10 @@ class DashboardView extends StatelessWidget {
                         bool isPeriod = status == CalendarDayStatus.period;
                         bool isOvulation =
                             status == CalendarDayStatus.ovulation;
-                        bool isFertile = status == CalendarDayStatus.fertile;
+                        bool isFertile =
+                            status == CalendarDayStatus.fertile ||
+                            status == CalendarDayStatus.girl ||
+                            status == CalendarDayStatus.boy;
                         bool isGirl = status == CalendarDayStatus.girl;
                         bool isBoy = status == CalendarDayStatus.boy;
 
@@ -539,13 +547,16 @@ class DashboardView extends StatelessWidget {
                     SizedBox(height: 16.h),
                     Row(
                       children: [
-                        _buildLegendItem('Fertile', const Color(0xFF00C950)),
+                        _buildLegendItem(
+                          localizations.translate('fertile'),
+                          const Color(0xFF00C950),
+                        ),
                         SizedBox(width: 8.w),
-                        _buildLegendItem('Girl', const Color(0xFFF47CC0)),
-                        SizedBox(width: 8.w),
-                        _buildLegendItem('Boy', const Color(0xFF4176EC)),
-                        SizedBox(width: 8.w),
-                        _buildLegendItem('Ovulation', const Color(0xFFFF8904)),
+                        _buildLegendItem(
+                          localizations.translate('ovulation'),
+                          const Color(0xFF00C950),
+                          isDashed: true,
+                        ),
                       ],
                     ),
                   ],
@@ -555,7 +566,7 @@ class DashboardView extends StatelessWidget {
 
               // Recent Activity
               Text(
-                'Recent Activity',
+                localizations.translate('recent_activity'),
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
@@ -569,7 +580,7 @@ class DashboardView extends StatelessWidget {
                   model.periodLogs.isEmpty &&
                   model.symptomLogs.isEmpty)
                 Text(
-                  "No recent activity",
+                  localizations.translate('no_recent_activity'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13.sp),
                 ),
 
@@ -762,73 +773,85 @@ class DashboardView extends StatelessWidget {
     bool isPeriod,
     int index, {
     bool isGirl = false,
-    bool isBoy = false, // Added Named Params
+    bool isBoy = false,
   }) {
     Color? bgColor;
-    Color? txColor;
-    BoxBorder? border;
+    Color txColor = AppColors.darkText;
 
-    // Priority: Ovulation > Boy > Girl > Fertile > Today
-    if (isOvulation) {
-      bgColor = const Color(0xFFFF8904); // Orange
+    if (isToday) {
+      bgColor = const Color(0xFF101828); // Dark Slate
       txColor = Colors.white;
-    } else if (isBoy) {
-      bgColor = const Color(0xFF4176EC); // Blue
-      txColor = Colors.white;
-    } else if (isGirl) {
-      bgColor = const Color(0xFFF47CC0); // Pink
-      txColor = Colors.white;
+    } else if (isOvulation) {
+      txColor = const Color(0xFF00C950); // Green text
     } else if (isFertile) {
-      bgColor = const Color(0xFF00C950); // Green (Updated from Teal)
-      txColor = Colors.white;
-    } else if (isPeriod) {
-      bgColor = null;
-      border = Border.all(color: const Color(0xFFE84279));
-      txColor = AppColors.darkText;
-    } else if (isToday) {
-      bgColor = const Color(0xFF334155); // Dark Blue
-      txColor = Colors.white;
-    } else {
-      border = Border.all(color: AppColors.inputSideColor.withOpacity(0.5));
-      txColor = AppColors.darkText;
+      txColor = const Color(0xFF00C950); // Green text
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bgColor ?? Colors.transparent,
-        shape: BoxShape
-            .rectangle, // Using circle to match snippet but user image showed rounded rects? Let's stick to circle for now unless specific. User image: 'rounded squares'.
-        // Actually the user image shows rounded squares with large radius (almost circles or squaricles)
-        borderRadius: BorderRadius.circular(12.r),
-        border: border,
-      ),
-      child: Center(
-        child: Text(
-          '$day',
-          style: TextStyle(
-            fontSize: 11.sp,
-            color: txColor,
-            fontWeight: (isOvulation || isToday)
-                ? FontWeight.bold
-                : FontWeight.normal,
-          ),
+    Widget content = Center(
+      child: Text(
+        '$day',
+        style: TextStyle(
+          fontSize: 11.sp,
+          color: txColor,
+          fontWeight: (isOvulation || isToday)
+              ? FontWeight.bold
+              : FontWeight.normal,
         ),
       ),
     );
+
+    if (isToday) {
+      return Container(
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+        child: content,
+      );
+    }
+
+    if (isOvulation) {
+      return DottedBorder(
+        color: const Color(0xFF00C950),
+        strokeWidth: 1.5,
+        dashPattern: const [4, 3],
+        borderType: BorderType.RRect,
+        radius: Radius.circular(8.r),
+        padding: EdgeInsets.zero,
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          alignment: Alignment.center,
+          child: content,
+        ),
+      );
+    }
+
+    return Container(alignment: Alignment.center, child: content);
   }
 
-  Widget _buildLegendItem(String label, Color color) {
+  Widget _buildLegendItem(String label, Color color, {bool isDashed = false}) {
     return Row(
       children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
+        if (isDashed)
+          DottedBorder(
             color: color,
-            shape: BoxShape.rectangle,
-            borderRadius: BorderRadius.circular(3.r),
+            strokeWidth: 1,
+            dashPattern: const [2, 2],
+            borderType: BorderType.Circle,
+            padding: EdgeInsets.zero,
+            child: Container(width: 8, height: 8, color: Colors.transparent),
+          )
+        else
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(3.r),
+            ),
           ),
-        ),
         SizedBox(width: 4.w),
         Text(
           label,
@@ -842,6 +865,7 @@ class DashboardView extends StatelessWidget {
     String title,
     String sub,
     String date,
+    String time,
     Widget leading,
   ) {
     return Container(
@@ -875,20 +899,25 @@ class DashboardView extends StatelessWidget {
               ],
             ),
           ),
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 date,
                 style: TextStyle(fontSize: 11.sp, color: AppColors.mutedText),
               ),
-              SizedBox(width: 4.w),
-              const Icon(
-                Icons.chevron_right,
-                size: 16,
-                color: AppColors.mutedText,
+              Text(
+                time,
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  color: AppColors.mutedText.withOpacity(0.7),
+                ),
               ),
             ],
           ),
+          SizedBox(width: 4.w),
+          const Icon(Icons.chevron_right, size: 16, color: AppColors.mutedText),
         ],
       ),
     );
@@ -901,15 +930,16 @@ class DashboardView extends StatelessWidget {
     // Add symptom logs
     for (var log in model.symptomLogs.take(5)) {
       final symptomNames = log.symptoms
-          .map((s) => s.name[0].toUpperCase() + s.name.substring(1))
+          .map((s) => localizations.translate(s.name))
           .join(', ');
       allActivities.add(
         MapEntry(
-          log.date,
+          log.createdAt,
           _buildActivityItem(
-            'Logged symptoms',
+            localizations.translate('logged_symptoms'),
             symptomNames,
-            DateFormat('MMM d').format(log.date),
+            DateFormat('MMM d').format(log.createdAt),
+            DateFormat('h:mm a').format(log.createdAt),
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
@@ -920,9 +950,7 @@ class DashboardView extends StatelessWidget {
                 "assets/images/test.png",
                 height: 20.h,
                 width: 20.w,
-                color: const Color(
-                  0xFFE86D2A,
-                ), // Matches the style of other icons if needed, or remove color if full color image is desired. User said 'test represent systoms', Quick Actions use it with color. Let's keep consistent with Voice log below which uses color.
+                color: const Color(0xFFE86D2A),
               ),
             ),
           ),
@@ -933,16 +961,17 @@ class DashboardView extends StatelessWidget {
     // Add mood logs
     for (var log in model.moodLogs.take(5)) {
       final moodNames = log.moods
-          .map((m) => m.name[0].toUpperCase() + m.name.substring(1))
+          .map((m) => localizations.translate(m.name))
           .join(', ');
 
       allActivities.add(
         MapEntry(
-          log.date,
+          log.createdAt,
           _buildActivityItem(
-            'Logged Mood',
+            localizations.translate('logged_mood'),
             moodNames,
-            DateFormat('MMM d').format(log.date),
+            DateFormat('MMM d').format(log.createdAt),
+            DateFormat('h:mm a').format(log.createdAt),
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
@@ -953,9 +982,7 @@ class DashboardView extends StatelessWidget {
                 "assets/images/canl.png",
                 height: 20.h,
                 width: 20.w,
-                color: const Color(
-                  0xFFE86D2A,
-                ), // Using a purple tint to match the bg 0xFFF3E8FF or similar. Or maybe original color? The Quick Action for Mood uses 0xFF457B9D (blueish). The bg here is F3E8FF (purple-ish). Let's use the text color logic or just a nice contrasting color. The Mood Quick Action uses `canl.png`. Let's assume we want it to look like the icon.
+                color: const Color(0xFFE86D2A),
               ),
             ),
           ),
@@ -967,11 +994,12 @@ class DashboardView extends StatelessWidget {
     for (var log in model.voiceLogs.take(5)) {
       allActivities.add(
         MapEntry(
-          log.date,
+          log.createdAt,
           _buildActivityItem(
-            'Voice note',
+            localizations.translate('voice_note'),
             log.transcription,
-            DateFormat('MMM d').format(log.date),
+            DateFormat('MMM d').format(log.createdAt),
+            DateFormat('h:mm a').format(log.createdAt),
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
@@ -983,6 +1011,41 @@ class DashboardView extends StatelessWidget {
                 color: const Color(0xFFE86D2A),
                 width: 20.sp,
                 height: 20.h,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Add period logs
+    for (var log in model.periodLogs.take(5)) {
+      final intensityNames = log.intensities
+          .map(
+            (i) => localizations.translate(
+              i.name == 'spotting' ? 'intensity_spotting' : i.name,
+            ),
+          )
+          .join(', ');
+      allActivities.add(
+        MapEntry(
+          log.createdAt,
+          _buildActivityItem(
+            localizations.translate('logged_period'),
+            intensityNames,
+            DateFormat('MMM d').format(log.createdAt),
+            DateFormat('h:mm a').format(log.createdAt),
+            Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFE1D2),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Image.asset(
+                "assets/images/period.png",
+                height: 20.h,
+                width: 20.w,
+                color: const Color(0xFFE86D2A),
               ),
             ),
           ),

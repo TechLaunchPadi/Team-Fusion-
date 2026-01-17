@@ -66,10 +66,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   ),
                   _buildDivider(),
                   _buildLanguageOption(
-                    'Pidgin',
+                    localization.translate('pidgin'),
                     'pcm',
                     localization,
-                  ), // 'Pidgin' might not be in baseStrings yet, leaving hardcoded or adding later.
+                  ),
                 ],
               ),
             ),

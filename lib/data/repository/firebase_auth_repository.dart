@@ -528,4 +528,41 @@ class FirebaseAuthRepository {
         return 'A storage error occurred ($errorCode). Please try again.';
     }
   }
+
+  /// Update user display name
+  Future<Map<String, dynamic>> updateDisplayName(String displayName) async {
+    try {
+      await _authService.updateDisplayName(displayName);
+      await userServices.cache.setStringPreference(
+        'first_name',
+        displayName.split(' ')[0],
+      );
+      if (displayName.split(' ').length > 1) {
+        await userServices.cache.setStringPreference(
+          'last_name',
+          displayName.split(' ').sublist(1).join(' '),
+        );
+      }
+      return {'success': true, 'message': 'Name updated successfully'};
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Failed to update name: ${e.toString()}',
+      };
+    }
+  }
+
+  /// Update user email
+  Future<Map<String, dynamic>> updateEmail(String email) async {
+    try {
+      await _authService.updateEmail(email);
+      await userServices.cache.setStringPreference('email', email);
+      return {'success': true, 'message': 'Verification email sent to $email'};
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Failed to update email: ${e.toString()}',
+      };
+    }
+  }
 }

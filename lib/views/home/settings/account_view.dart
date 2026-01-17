@@ -3,6 +3,10 @@ import 'package:fertility_tracker/resources/colors.dart';
 import 'package:fertility_tracker/views/base.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fertility_tracker/views/home/settings/update_email_screen.dart';
+import 'package:fertility_tracker/views/home/settings/update_phone_screen.dart';
+import 'package:fertility_tracker/views/home/settings/update_name_screen.dart';
+import 'package:fertility_tracker/views/home/settings/update_dob_screen.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -10,6 +14,7 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseView<AuthViewModel>(
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: Colors.white,
@@ -68,19 +73,46 @@ class AccountScreen extends StatelessWidget {
                       _buildInfoRow(
                         'Full Name',
                         '${model.cache.getStringPreference('first_name') ?? ''} ${model.cache.getStringPreference('last_name') ?? ''}',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const UpdateNameScreen(),
+                          ),
+                        ),
                       ),
                       _buildDivider(),
                       _buildInfoRow(
                         'Email Address',
                         model.cache.getStringPreference('email') ?? '',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const UpdateEmailScreen(),
+                          ),
+                        ),
                       ),
                       _buildDivider(),
-                      _buildInfoRow('Date of Birth', '5/15/1997'),
+                      _buildInfoRow(
+                        'Date of Birth',
+                        model.cache.getStringPreference('dob') ?? '5/15/1997',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const UpdateDOBScreen(),
+                          ),
+                        ),
+                      ),
                       _buildDivider(),
                       _buildInfoRow(
                         'Phone number',
                         model.cache.getStringPreference('phone_number') ??
                             '08000011234',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const UpdatePhoneScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -93,47 +125,50 @@ class AccountScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.darkText,
+  Widget _buildInfoRow(String label, String value, {VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.darkText,
+              ),
             ),
-          ),
-          SizedBox(width: 16.w), // spacing between label and value
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: AppColors.mutedText,
+            SizedBox(width: 16.w), // spacing between label and value
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Text(
+                      value,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: AppColors.mutedText,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                      textAlign: TextAlign.end,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                    textAlign: TextAlign.end,
                   ),
-                ),
-                SizedBox(width: 8.w),
-                Icon(
-                  Icons.chevron_right,
-                  size: 20.sp,
-                  color: AppColors.mutedText,
-                ),
-              ],
+                  SizedBox(width: 8.w),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20.sp,
+                    color: AppColors.mutedText,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

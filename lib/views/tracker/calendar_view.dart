@@ -1,3 +1,4 @@
+import 'package:dotted_border/dotted_border.dart';
 import 'package:fertility_tracker/controller/fertility_vm.dart';
 import 'package:fertility_tracker/resources/colors.dart';
 import 'package:fertility_tracker/service/fertility_service.dart';
@@ -8,6 +9,8 @@ import 'package:fertility_tracker/views/tracker/log_symptom_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:fertility_tracker/provider/app_localization.dart';
 
 class CalendarView extends StatefulWidget {
   const CalendarView({super.key});
@@ -28,6 +31,8 @@ class _CalendarViewState extends State<CalendarView> {
   @override
   Widget build(BuildContext context) {
     return BaseView<FertilityViewModel>(
+      autoDispose: false,
+      onModelReady: (model) {},
       builder: (context, model, child) {
         final now = DateTime.now();
         final startOfYear = DateTime(now.year, 1, 1);
@@ -41,7 +46,7 @@ class _CalendarViewState extends State<CalendarView> {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 16.h),
               child: Text(
-                'Calendar',
+                context.watch<AppLocalizations>().translate('calendar_title'),
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
@@ -74,7 +79,7 @@ class _CalendarViewState extends State<CalendarView> {
               ),
             ),
             SizedBox(height: 8.h),
-            _buildLegend(),
+            _buildLegend(model),
             SizedBox(height: 8.h),
             Divider(
               height: 1,
@@ -109,8 +114,9 @@ class _CalendarViewState extends State<CalendarView> {
 
   Widget _buildDateDetailPanel(FertilityViewModel model) {
     final date = _selectedCalendarDate!;
-    String eventName = "Normal Day";
-    String description = "No significant events predicted";
+    final localizations = context.watch<AppLocalizations>();
+    String eventName = localizations.translate("normal_day");
+    String description = localizations.translate("normal_day_desc");
     Color themeColor = AppColors.mutedText;
 
     if (model.cycleDetails != null) {
@@ -122,29 +128,33 @@ class _CalendarViewState extends State<CalendarView> {
 
       switch (status) {
         case CalendarDayStatus.ovulation:
-          eventName = "Ovulation Day";
-          description = "Highest chance of conception today";
+          eventName = localizations.translate("ovulation");
+          description = localizations.translate("ovulation_day_desc");
           themeColor = const Color(0xFFFF8904);
           break;
         case CalendarDayStatus.girl:
-          eventName = "Girl Conception Window";
-          description = "Optimal timing for conceiving a girl";
+          eventName = localizations.translate("girl_window");
+          description = localizations.translate("girl_window_desc");
           themeColor = const Color(0xFFF47CC0);
           break;
         case CalendarDayStatus.boy:
-          eventName = "Boy Conception Window";
-          description = "Optimal timing for conceiving a boy";
+          eventName = localizations.translate("boy_window");
+          description = localizations.translate("boy_window_desc");
           themeColor = const Color(0xFF4176EC);
           break;
         case CalendarDayStatus.period:
-          eventName = "Period Day";
-          description = "Menstruation phase";
-          themeColor = const Color(0xFFE84279);
+          if (model.calendarViewMode == 0) {
+            eventName = localizations.translate("period_day");
+            description = localizations.translate("period_day_desc");
+            themeColor = const Color(0xFFE84279);
+          }
           break;
         case CalendarDayStatus.fertile:
-          eventName = "Fertile Window";
-          description = "High chance of conception";
-          themeColor = const Color(0xFF00C950);
+          if (model.calendarViewMode == 0) {
+            eventName = localizations.translate("fertile_window");
+            description = localizations.translate("fertile_window_desc");
+            themeColor = const Color(0xFF00C950);
+          }
           break;
         case CalendarDayStatus.none:
           break;
@@ -204,24 +214,71 @@ class _CalendarViewState extends State<CalendarView> {
               ),
             ],
           ),
-          SizedBox(height: 20.h),
           _buildDetailActionRow(
-            "Symptoms",
-            "Add any symptoms...",
+            localizations.translate("symptoms"),
+            model.selectedSymptoms.isEmpty
+                ? localizations.translate("add_symptoms")
+                : model.selectedSymptoms
+                      .map((s) => localizations.translate(s.name))
+                      .join(", "),
             () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const LogSymptomView()),
+              MaterialPageRoute(
+                builder: (context) =>
+                    const LogSymptomView(isSelectionOnly: true),
+              ),
             ),
           ),
           SizedBox(height: 16.h),
           _buildDetailActionRow(
-            "Mood",
-            "Add any Mood...",
+            localizations.translate("mood"),
+            model.selectedMoods.isEmpty
+                ? localizations.translate("add_mood")
+                : model.selectedMoods
+                      .map((m) => localizations.translate(m.name))
+                      .join(", "),
             () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const LogMoodView()),
+              MaterialPageRoute(
+                builder: (context) => const LogMoodView(isSelectionOnly: true),
+              ),
             ),
           ),
+          if (model.selectedMoods.isNotEmpty ||
+              model.selectedSymptoms.isNotEmpty) ...[
+            SizedBox(height: 24.h),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () async {
+                  await model.saveCalendarLogs();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(localizations.translate("logs_saved")),
+                      ),
+                    );
+                    setState(() => _selectedCalendarDate = null);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.fertilebutton,
+                  padding: EdgeInsets.symmetric(vertical: 14.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Text(
+                  localizations.translate("save"),
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -345,125 +402,212 @@ class _CalendarViewState extends State<CalendarView> {
       );
     }
 
-    Color? bgColor;
-    Color? textColor = AppColors.darkText;
+    final bool isPeriod = status == CalendarDayStatus.period;
+    final bool isOvulation = status == CalendarDayStatus.ovulation;
+    final bool isBoy = status == CalendarDayStatus.boy;
+    final bool isGirl = status == CalendarDayStatus.girl;
+    final bool isFertile =
+        status == CalendarDayStatus.fertile || isBoy || isGirl;
 
-    // Priority: Ovulation > Period > Boy > Girl > Fertile > Today
-    switch (status) {
-      case CalendarDayStatus.ovulation:
-        bgColor = const Color(0xFFFF8904); // Orange
-        textColor = Colors.white;
-        break;
-      case CalendarDayStatus.period:
-        bgColor = null; // No fill
-        textColor = AppColors.darkText;
-        break;
-      case CalendarDayStatus.boy:
-        bgColor = const Color(0xFF4176EC); // Blue
-        textColor = Colors.white;
-        break;
-      case CalendarDayStatus.girl:
-        bgColor = const Color(0xFFF47CC0); // Light Pink
-        textColor = Colors.white;
-        break;
-      case CalendarDayStatus.fertile:
-        bgColor = const Color(0xFF00C950); // Green
-        textColor = Colors.white;
-        break;
-      case CalendarDayStatus.none:
-        if (isToday) {
-          bgColor = const Color(0xFF334155); // Slate
-          textColor = Colors.white;
+    Color? textColor = AppColors.darkText;
+    FontWeight fontWeight = FontWeight.normal;
+    BoxDecoration? decoration;
+    Widget? dayWidget;
+
+    // Today indicator (Dark Bg, White Text) - High Priority
+    if (isToday) {
+      decoration = BoxDecoration(
+        color: const Color(0xFF101828),
+        borderRadius: BorderRadius.circular(4.r),
+      );
+      textColor = Colors.white;
+      fontWeight = FontWeight.bold;
+    }
+
+    if (model.calendarViewMode == 0) {
+      // Mode 0: Cycle Predictions (Show everything like the UI image)
+      if (!isToday) {
+        if (isPeriod) {
+          dayWidget = DottedBorder(
+            color: const Color(0xFFE84279),
+            strokeWidth: 1.5,
+            dashPattern: const [4, 4],
+            borderType: BorderType.RRect,
+            radius: Radius.circular(8.r),
+            child: Center(
+              child: Text(
+                '${date.day}',
+                style: TextStyle(fontSize: 14.sp, color: AppColors.darkText),
+              ),
+            ),
+          );
+        } else if (isOvulation) {
+          textColor = const Color(0xFF00C950);
+          fontWeight = FontWeight.bold;
+          dayWidget = DottedBorder(
+            color: const Color(0xFF00C950),
+            strokeWidth: 1.5,
+            dashPattern: const [4, 4],
+            borderType: BorderType.RRect,
+            radius: Radius.circular(8.r),
+            child: Center(
+              child: Text(
+                '${date.day}',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: textColor,
+                  fontWeight: fontWeight,
+                ),
+              ),
+            ),
+          );
+        } else if (isFertile) {
+          textColor = const Color(0xFF00C950);
+          fontWeight = FontWeight.bold;
         }
-        break;
+      }
+    } else {
+      // Mode 1: Gender Timing (Show only Today, Girl, Boy, Ovulation)
+      if (!isToday) {
+        if (isGirl) {
+          decoration = BoxDecoration(
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(color: const Color(0xFFF47CC0), width: 1),
+          );
+          textColor = const Color(0xFF00C950); // Match image green text
+          fontWeight = FontWeight.bold;
+        } else if (isBoy) {
+          decoration = BoxDecoration(
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(color: const Color(0xFF4176EC), width: 1),
+          );
+          textColor = const Color(0xFF00C950); // Match image green text
+          fontWeight = FontWeight.bold;
+        } else if (isOvulation) {
+          // Ovulation gets Blue text in dotted green border (matching image analysis)
+          textColor = const Color(0xFF4176EC);
+          fontWeight = FontWeight.bold;
+          dayWidget = DottedBorder(
+            color: const Color(0xFF00C950),
+            strokeWidth: 1.5,
+            dashPattern: const [4, 4],
+            borderType: BorderType.RRect,
+            radius: Radius.circular(4.r),
+            child: Center(
+              child: Text(
+                '${date.day}',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: textColor,
+                  fontWeight: fontWeight,
+                ),
+              ),
+            ),
+          );
+        }
+      }
     }
 
     return GestureDetector(
-      onTap: () => setState(() => _selectedCalendarDate = date),
+      onTap: () {
+        setState(() => _selectedCalendarDate = date);
+        model.resetMoodSelection(date);
+        model.resetSymptomSelection(date);
+      },
       child: Container(
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: isSameDay(date, _selectedCalendarDate)
-                ? AppColors.fertilebutton
-                : status == CalendarDayStatus.period
-                ? const Color(0xFFE84279)
-                : bgColor == null
-                ? AppColors.inputSideColor.withOpacity(0.3)
-                : Colors.transparent,
-            width: isSameDay(date, _selectedCalendarDate) ? 2 : 1,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            '${date.day}',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: textColor,
-              fontWeight: isToday || status != CalendarDayStatus.none
-                  ? FontWeight.bold
-                  : FontWeight.normal,
+        decoration: isSameDay(date, _selectedCalendarDate)
+            ? BoxDecoration(
+                border: Border.all(color: AppColors.fertilebutton, width: 2),
+                borderRadius: BorderRadius.circular(12.r),
+              )
+            : decoration,
+        child:
+            dayWidget ??
+            Center(
+              child: Text(
+                '${date.day}',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: textColor,
+                  fontWeight: fontWeight,
+                ),
+              ),
             ),
-          ),
-        ),
       ),
     );
   }
 
-  Widget _buildLegend() {
+  Widget _buildLegend(FertilityViewModel model) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
-          _buildLegendItem(
-            'Period',
-            'assets/images/period.png',
-            const Color(0xFFE84279),
-          ),
-          SizedBox(width: 12.w),
-          _buildLegendItem(
-            'Fertile',
-            'assets/images/hert.png',
-            const Color(0xFF00C950),
-          ),
-          SizedBox(width: 12.w),
-          _buildLegendItem(
-            'Ovulation',
-            'assets/images/egg.png',
-            const Color(0xFFFF8904),
-          ),
-          SizedBox(width: 12.w),
-          _buildLegendItem(
-            'Girl',
-            'assets/images/girl.png',
-            const Color(0xFFF47CC0),
-          ),
-          SizedBox(width: 12.w),
-          _buildLegendItem(
-            'Boy',
-            'assets/images/boy.png',
-            const Color(0xFF4176EC),
-          ),
+          if (model.calendarViewMode == 0) ...[
+            _buildLegendItem(
+              context.watch<AppLocalizations>().translate('period'),
+              const Color(0xFFE84279),
+              isDashed: true,
+            ),
+            SizedBox(width: 12.w),
+            _buildLegendItem(
+              context.watch<AppLocalizations>().translate('fertile'),
+              const Color(0xFF00C950),
+            ),
+            SizedBox(width: 12.w),
+            _buildLegendItem(
+              context.watch<AppLocalizations>().translate('ovulation'),
+              const Color(0xFF00C950),
+              isDashed: true,
+            ),
+          ] else ...[
+            _buildLegendItem(
+              context.watch<AppLocalizations>().translate('girl'),
+              const Color(0xFFF47CC0),
+            ),
+            SizedBox(width: 12.w),
+            _buildLegendItem(
+              context.watch<AppLocalizations>().translate('boy'),
+              const Color(0xFF4176EC),
+            ),
+            SizedBox(width: 12.w),
+            _buildLegendItem(
+              context.watch<AppLocalizations>().translate('ovulation'),
+              const Color(0xFF00C950),
+              isDashed: true,
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildLegendItem(String label, String imagePath, Color color) {
+  Widget _buildLegendItem(String label, Color color, {bool isDashed = false}) {
     return Row(
       children: [
-        Container(
-          width: 8.w,
-          height: 8.w,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        SizedBox(width: 4.w),
+        if (isDashed)
+          DottedBorder(
+            color: color,
+            strokeWidth: 1.5,
+            dashPattern: const [2, 2],
+            borderType: BorderType.Circle,
+            child: Container(
+              width: 8.w,
+              height: 8.w,
+              decoration: const BoxDecoration(shape: BoxShape.circle),
+            ),
+          )
+        else
+          Container(
+            width: 10.w,
+            height: 10.w,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        SizedBox(width: 6.w),
         Text(
           label,
           style: TextStyle(
-            fontSize: 10.sp,
+            fontSize: 12.sp,
             color: AppColors.mutedText,
             fontWeight: FontWeight.w500,
           ),

@@ -19,8 +19,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -58,17 +56,23 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return BaseView<FertilityViewModel>(
+      autoDispose: false,
       builder: (context, fertilityModel, child) => BaseView<AuthViewModel>(
+        autoDispose: false,
+        onModelReady: (model) {
+          // No specific action defined for onModelReady in the instruction,
+          // so leaving it empty as per the provided snippet structure.
+        },
         builder: (context, authModel, child) {
           final screens = [
             DashboardView(localizations: widget.localizations),
             const CalendarView(),
-            const Profile(),
+            Profile(),
           ];
 
           return Scaffold(
             backgroundColor: AppColors.backgroundColor,
-            body: SafeArea(child: screens[_selectedIndex]),
+            body: SafeArea(child: screens[fertilityModel.currentTabIndex]),
             bottomNavigationBar: Container(
               decoration: BoxDecoration(
                 boxShadow: [
@@ -80,8 +84,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               child: BottomNavigationBar(
-                currentIndex: _selectedIndex, // Simple mapping
-                onTap: (index) => setState(() => _selectedIndex = index),
+                currentIndex: fertilityModel.currentTabIndex,
+                onTap: (index) => fertilityModel.setTabIndex(index),
                 selectedItemColor: const Color(0xFF6D597A),
                 unselectedItemColor: AppColors.mutedText.withOpacity(0.5),
                 backgroundColor: Colors.white,
@@ -96,16 +100,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 unselectedLabelStyle: TextStyle(fontSize: 12.sp),
                 items: [
                   BottomNavigationBarItem(
-                    icon: _buildNavIcon('assets/images/Home.png', 0),
-                    label: 'Dashboard',
+                    icon: _buildNavIcon(
+                      'assets/images/Home.png',
+                      0,
+                      fertilityModel.currentTabIndex,
+                    ),
+                    label: widget.localizations.translate('dashboard'),
                   ),
                   BottomNavigationBarItem(
-                    icon: _buildNavIcon('assets/images/calend.png', 1),
-                    label: 'Calender',
+                    icon: _buildNavIcon(
+                      'assets/images/calend.png',
+                      1,
+                      fertilityModel.currentTabIndex,
+                    ),
+                    label: widget.localizations.translate('calendar'),
                   ),
                   BottomNavigationBarItem(
-                    icon: _buildNavIcon('assets/images/profile.png', 2),
-                    label: 'Profile',
+                    icon: _buildNavIcon(
+                      'assets/images/profile.png',
+                      2,
+                      fertilityModel.currentTabIndex,
+                    ),
+                    label: widget.localizations.translate('profile'),
                   ),
                 ],
               ),
@@ -116,8 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildNavIcon(String assetName, int index) {
-    bool isSelected = _selectedIndex == index;
+  Widget _buildNavIcon(String assetName, int index, int selectedIndex) {
+    bool isSelected = selectedIndex == index;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
       decoration: BoxDecoration(

@@ -21,6 +21,20 @@ class FertilityViewModel extends BaseViewModel {
   List<VoiceLog> voiceLogs = [];
   bool isFetchingData = false;
 
+  // Navigation and View Modes
+  int currentTabIndex = 0;
+  int calendarViewMode = 0; // 0 for Fertility, 1 for Gender
+
+  void setTabIndex(int index) {
+    currentTabIndex = index;
+    notifyListeners();
+  }
+
+  void setCalendarMode(int mode) {
+    calendarViewMode = mode;
+    notifyListeners();
+  }
+
   // Form Controllers for Mood Logging
   DateTime selectedMoodDate = DateTime.now();
   List<MoodType> selectedMoods = []; // Changed to list
@@ -38,7 +52,7 @@ class FertilityViewModel extends BaseViewModel {
   // Form Controllers for Period Logging
   DateTime selectedPeriodStartDate = DateTime.now();
   DateTime? selectedPeriodEndDate;
-  FlowIntensity selectedIntensity = FlowIntensity.medium;
+  List<FlowIntensity> selectedIntensities = [FlowIntensity.medium];
   final TextEditingController periodNotes = TextEditingController();
 
   Future<void> init() async {
@@ -55,6 +69,10 @@ class FertilityViewModel extends BaseViewModel {
     });
     _repository.getSymptomLogs().listen((logs) {
       symptomLogs = logs;
+      notifyListeners();
+    });
+    _repository.getVoiceLogs().listen((logs) {
+      voiceLogs = logs;
       notifyListeners();
     });
     isFetchingData = false;
@@ -78,7 +96,6 @@ class FertilityViewModel extends BaseViewModel {
       );
 
       // Clear existing logs to prevent conflicts with new setup
-      // This solves the issue where users accidentally create logs inconsistent with new LMP
       await _repository.clearPeriodLogs();
       periodLogs = []; // Clear local state
 
@@ -104,7 +121,7 @@ class FertilityViewModel extends BaseViewModel {
       final log = PeriodLog(
         startDate: selectedPeriodStartDate,
         endDate: selectedPeriodEndDate,
-        intensity: selectedIntensity,
+        intensities: selectedIntensities,
         notes: periodNotes.text,
         createdAt: DateTime.now(),
       );
@@ -117,7 +134,7 @@ class FertilityViewModel extends BaseViewModel {
       periodNotes.clear();
       selectedPeriodStartDate = DateTime.now();
       selectedPeriodEndDate = null;
-      selectedIntensity = FlowIntensity.medium;
+      selectedIntensities = [FlowIntensity.medium];
       notifyListeners();
     } catch (e) {
       print("Error adding period log: $e");
@@ -234,6 +251,23 @@ class FertilityViewModel extends BaseViewModel {
     await _repository.deleteMoodLog(id);
   }
 
+  void resetMoodSelection(DateTime date) {
+    selectedMoodDate = date;
+    selectedMoods = [];
+    notifyListeners();
+  }
+
+  void toggleIntensity(FlowIntensity intensity) {
+    if (selectedIntensities.contains(intensity)) {
+      if (selectedIntensities.length > 1) {
+        selectedIntensities.remove(intensity);
+      }
+    } else {
+      selectedIntensities.add(intensity);
+    }
+    notifyListeners();
+  }
+
   // Symptom Log Operations
   Future<void> addSymptomLog() async {
     if (selectedSymptoms.isEmpty) return;
@@ -263,21 +297,46 @@ class FertilityViewModel extends BaseViewModel {
     await _repository.deleteSymptomLog(id);
   }
 
-  // Dashboard Predictions Getters
-  // Voice Log Operations (In-Memory for now as Repo doesn't support it yet)
-  Future<void> addVoiceLog(VoiceLog log) async {
-    startLoader();
-    // Simulate API delay
-    await Future.delayed(const Duration(milliseconds: 500));
-    voiceLogs.insert(0, log);
+  void resetSymptomSelection(DateTime date) {
+    selectedSymptomDate = date;
+    selectedSymptoms = [];
     notifyListeners();
+  }
+
+  Future<void> saveCalendarLogs() async {
+    startLoader();
+    try {
+      if (selectedMoods.isNotEmpty) {
+        await addMoodLog();
+      }
+      if (selectedSymptoms.isNotEmpty) {
+        await addSymptomLog();
+      }
+    } catch (e) {
+      print("Error saving calendar logs: $e");
+    }
     stopLoader();
   }
 
-  Future<void> deleteVoiceLog(DateTime date) async {
-    // Basic deletion by date for now since we don't have IDs
-    voiceLogs.removeWhere((log) => log.date == date);
-    notifyListeners();
+  // Voice Log Operations
+  Future<void> addVoiceLog(VoiceLog log) async {
+    startLoader();
+    try {
+      await _repository.addVoiceLog(log);
+    } catch (e) {
+      print("Error adding voice log: $e");
+    }
+    stopLoader();
+  }
+
+  Future<void> deleteVoiceLog(String id) async {
+    startLoader();
+    try {
+      await _repository.deleteVoiceLog(id);
+    } catch (e) {
+      print("Error deleting voice log: $e");
+    }
+    stopLoader();
   }
 
   int get currentDay => cycleDetails != null
@@ -301,9 +360,5 @@ class FertilityViewModel extends BaseViewModel {
 
   @override
   // ignore: must_call_super
-  void dispose() {
-    // This ViewModel is a Singleton/LazySingleton.
-    // We override dispose to prevent BaseView from disposing it when a view pops.
-    // It should live for the entire app lifecycle.
-  }
+  void dispose() {}
 }
