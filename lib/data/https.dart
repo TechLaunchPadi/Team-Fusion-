@@ -17,6 +17,9 @@ Dio dio = Dio(
   BaseOptions(
     baseUrl: Config.BASEAPI,
     followRedirects: true,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 10),
+    sendTimeout: const Duration(seconds: 10),
     headers: getHeaders(),
   ),
 );

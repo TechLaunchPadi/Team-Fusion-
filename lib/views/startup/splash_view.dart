@@ -25,25 +25,31 @@ Map<int, Widget> op = {
 };
 
 Function duringSplash = () async {
-  var userService = getIt<UserServices>();
-  await userService.initializer();
+  try {
+    var userService = getIt<UserServices>();
+    await userService.initializer();
 
-  final bool onboardingCompleted =
-      getIt<AppData>().getBoolPreference('onboarding_completed') ?? false;
+    final bool onboardingCompleted =
+        getIt<AppData>().getBoolPreference('onboarding_completed') ?? false;
 
-  if (!onboardingCompleted) {
-    return 1;
+    if (!onboardingCompleted) {
+      return 1;
+    }
+
+    // Check if user is logged in
+    if (FirebaseAuth.instance.currentUser != null) {
+      final bool cycleSetupCompleted =
+          getIt<AppData>().getBoolPreference('cycle_setup_completed') ?? false;
+
+      return cycleSetupCompleted ? 3 : 4;
+    }
+
+    return 2;
+  } catch (e) {
+    debugPrint("Error during splash initialization: $e");
+    // Default to login screen on error
+    return 2;
   }
-
-  // Check if user is logged in
-  if (FirebaseAuth.instance.currentUser != null) {
-    final bool cycleSetupCompleted =
-        getIt<AppData>().getBoolPreference('cycle_setup_completed') ?? false;
-
-    return cycleSetupCompleted ? 3 : 4;
-  }
-
-  return 2;
 };
 
 class SplashView extends StatelessWidget {

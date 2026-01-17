@@ -44,14 +44,32 @@ class _CalendarViewState extends State<CalendarView> {
           children: [
             // AppBar-like Title
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.h),
-              child: Text(
-                context.watch<AppLocalizations>().translate('calendar_title'),
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkText,
-                ),
+              padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 8.w),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios,
+                        color: Colors.black,
+                        size: 20,
+                      ),
+                      onPressed: () => model.setTabIndex(0),
+                    ),
+                  ),
+                  Text(
+                    context.watch<AppLocalizations>().translate(
+                      'calendar_title',
+                    ),
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkText,
+                    ),
+                  ),
+                ],
               ),
             ),
             // Fixed Weekday headers
@@ -79,7 +97,7 @@ class _CalendarViewState extends State<CalendarView> {
               ),
             ),
             SizedBox(height: 8.h),
-            _buildLegend(model),
+            // _buildLegend(model),
             SizedBox(height: 8.h),
             Divider(
               height: 1,

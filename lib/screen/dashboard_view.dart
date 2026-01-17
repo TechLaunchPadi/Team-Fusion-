@@ -577,8 +577,8 @@ class DashboardView extends StatelessWidget {
               // Dynamic Recent Activity from Logs
               ..._buildRecentActivityItems(model),
               if (model.moodLogs.isEmpty &&
-                  model.periodLogs.isEmpty &&
-                  model.symptomLogs.isEmpty)
+                  model.symptomLogs.isEmpty &&
+                  model.voiceLogs.isEmpty)
                 Text(
                   localizations.translate('no_recent_activity'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 13.sp),
@@ -1011,41 +1011,6 @@ class DashboardView extends StatelessWidget {
                 color: const Color(0xFFE86D2A),
                 width: 20.sp,
                 height: 20.h,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Add period logs
-    for (var log in model.periodLogs.take(5)) {
-      final intensityNames = log.intensities
-          .map(
-            (i) => localizations.translate(
-              i.name == 'spotting' ? 'intensity_spotting' : i.name,
-            ),
-          )
-          .join(', ');
-      allActivities.add(
-        MapEntry(
-          log.createdAt,
-          _buildActivityItem(
-            localizations.translate('logged_period'),
-            intensityNames,
-            DateFormat('MMM d').format(log.createdAt),
-            DateFormat('h:mm a').format(log.createdAt),
-            Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFE1D2),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Image.asset(
-                "assets/images/period.png",
-                height: 20.h,
-                width: 20.w,
-                color: const Color(0xFFE86D2A),
               ),
             ),
           ),

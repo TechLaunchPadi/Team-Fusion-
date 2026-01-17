@@ -89,14 +89,22 @@ class _CustomSplashState extends State<Splash>
   Future<void> _handleNavigation() async {
     // Check type and execute logic
     if (_runfor == SplashType.BackgroundProcess) {
-      // Execute custom function (e.g. check auth/onboarding)
-      var res = await _customFunction!();
+      try {
+        // Execute custom function (e.g. check auth/onboarding)
+        var res = await _customFunction!();
 
-      // Enforce minimum duration
-      await Future.delayed(Duration(milliseconds: _duration!));
+        // Enforce minimum duration
+        await Future.delayed(Duration(milliseconds: _duration!));
 
-      if (mounted) {
-        navigationService.pushAndReplace(_outputAndHome[res]);
+        if (mounted) {
+          navigationService.pushAndReplace(_outputAndHome[res]);
+        }
+      } catch (e) {
+        debugPrint("Splash background process error: $e");
+        // Fallback to home/login
+        if (mounted) {
+          navigationService.pushAndReplace(_home);
+        }
       }
     } else {
       // Static duration
