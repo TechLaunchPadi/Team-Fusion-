@@ -13,6 +13,7 @@ class FirebaseOtpVerificationScreen extends StatefulWidget {
   final String email;
   final bool isMfa;
   final bool isPasswordReset;
+  final bool isAccountVerification;
   final MultiFactorResolver? mfaResolver;
   final PhoneMultiFactorInfo? mfaHint;
 
@@ -21,6 +22,7 @@ class FirebaseOtpVerificationScreen extends StatefulWidget {
     required this.email,
     this.isMfa = false,
     this.isPasswordReset = false,
+    this.isAccountVerification = false,
     this.mfaResolver,
     this.mfaHint,
   });
@@ -111,7 +113,12 @@ class _FirebaseOtpVerificationScreenState
   void _handleVerify(AuthViewModel model) async {
     if (_otp.length < 6) return;
 
-    if (widget.isPasswordReset) {
+    if (widget.isAccountVerification) {
+      print('=== DEBUG: Account Verification ===');
+      print('widget.email: "${widget.email}"');
+      print('OTP entered: "$_otp"');
+      await model.processVerifySignupOtp(email: widget.email, smsCode: _otp);
+    } else if (widget.isPasswordReset) {
       print('=== DEBUG: From OTP Screen ===');
       print('widget.email: "${widget.email}"');
       print('OTP entered: "$_otp"');
@@ -184,6 +191,8 @@ class _FirebaseOtpVerificationScreenState
                   Text(
                     widget.isMfa
                         ? 'Two-factor authentication'
+                        : widget.isAccountVerification
+                        ? 'Verify your account'
                         : 'Enter verification code',
                     style: TextStyle(
                       fontSize: 24.sp,
@@ -196,6 +205,8 @@ class _FirebaseOtpVerificationScreenState
                     text: TextSpan(
                       text: widget.isMfa
                           ? 'A code was sent to '
+                          : widget.isAccountVerification
+                          ? 'We sent a verification code to '
                           : 'We sent a code to ',
                       style: TextStyle(
                         fontSize: 14.sp,
@@ -262,6 +273,8 @@ class _FirebaseOtpVerificationScreenState
                                   resolver: widget.mfaResolver!,
                                   hint: widget.mfaHint!,
                                 );
+                              } else if (widget.isAccountVerification) {
+                                model.processSendSignupOtp(email: widget.email);
                               } else if (widget.isPasswordReset) {
                                 model.processSendResetEmailOtp(
                                   email: widget.email,

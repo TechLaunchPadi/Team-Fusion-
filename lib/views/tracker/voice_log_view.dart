@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:fertility_tracker/service/model/voice_log.dart';
-import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:fertility_tracker/service/transcription_service.dart';
 
 enum RecordingState { idle, recording, processing, transcribing, complete }
 
@@ -27,14 +29,14 @@ class _VoiceLogViewState extends State<VoiceLogView>
   late Animation<double> _scaleAnimation;
 
   // Audio recording
-  final SpeechToText _speechToText = SpeechToText();
-  bool _speechAvailable = false;
-  bool _isToggling = false; // Flag to prevent rapid double-taps
+  final AudioRecorder _audioRecorder = AudioRecorder();
+  final TranscriptionService _transcriptionService = TranscriptionService();
+  bool _isToggling = false;
+  String? _recordedFilePath;
 
   @override
   void initState() {
     super.initState();
-    _initSpeech();
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 1000),
       vsync: this,
@@ -44,51 +46,10 @@ class _VoiceLogViewState extends State<VoiceLogView>
     );
   }
 
-  Future<void> _initSpeech() async {
-    try {
-      _speechAvailable = await _speechToText.initialize(
-        onError: (error) {
-          print('Speech error: $error');
-          if (error.errorMsg == 'error_speech_timeout' && mounted) {
-            // If it's just a timeout, we don't necessarily want to show a scary error snackbar every time,
-            // but we should handle the state transition if it happens during recording.
-            if (_state == RecordingState.recording) {
-              // Speech recognizer stopped but audio recording might still be going.
-              // We'll let the user stop the audio recording manually.
-            }
-          } else if (mounted) {
-            // Transition to idle or error state if it's a permanent speech error
-            if (_state == RecordingState.recording) {
-              _animationController.stop();
-              _animationController.reset();
-              setState(() => _state = RecordingState.idle);
-            }
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Speech recognition error: ${error.errorMsg}'),
-              ),
-            );
-          }
-        },
-        onStatus: (status) {
-          debugPrint('[VoiceLog] Speech status: $status');
-          if (status == 'notListening' && _state == RecordingState.recording) {
-            // Speech recognition stopped automatically (maybe timeout)
-            // We'll log it and wait for user to stop audio recording manually,
-            // or we could auto-stop here if desired.
-          }
-        },
-      );
-    } catch (e) {
-      print('Speech init error: $e');
-      _speechAvailable = false;
-    }
-    if (mounted) setState(() {});
-  }
-
   @override
   void dispose() {
-    _speechToText.cancel();
+    _audioRecorder.dispose();
+    _transcriptionService.dispose();
     _animationController.dispose();
     _transcriptionController.dispose();
     super.dispose();
@@ -108,30 +69,34 @@ class _VoiceLogViewState extends State<VoiceLogView>
         // Request microphone permission
         final status = await Permission.microphone.request();
         if (!status.isGranted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Microphone permission denied')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Microphone permission denied')),
+            );
+          }
           _isToggling = false;
           return;
         }
 
-        // Clear previous transcription
+        // Clear previous data
         _transcriptionController.clear();
+        _recordedFilePath = null;
 
-        if (_speechAvailable) {
-          debugPrint('[VoiceLog] Starting SpeechToText...');
-          await _speechToText.listen(
-            onResult: (result) {
-              if (mounted) {
-                setState(() {
-                  _transcriptionController.text = result.recognizedWords;
-                });
-              }
-            },
-            listenFor: const Duration(minutes: 5),
-            pauseFor: const Duration(seconds: 10),
-            cancelOnError: false,
-            listenMode: ListenMode.dictation,
+        // Start audio recording
+        if (await _audioRecorder.hasPermission()) {
+          final directory = await getTemporaryDirectory();
+          final timestamp = DateTime.now().millisecondsSinceEpoch;
+          final filePath = '${directory.path}/voice_note_$timestamp.m4a';
+
+          debugPrint('[VoiceLog] Starting recording to: $filePath');
+
+          await _audioRecorder.start(
+            const RecordConfig(
+              encoder: AudioEncoder.aacLc,
+              bitRate: 128000,
+              sampleRate: 44100,
+            ),
+            path: filePath,
           );
 
           if (mounted) {
@@ -139,16 +104,20 @@ class _VoiceLogViewState extends State<VoiceLogView>
             _animationController.repeat(reverse: true);
           }
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Speech recognition not available')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Microphone permission not granted'),
+              ),
+            );
+          }
         }
       } else if (_state == RecordingState.recording) {
         debugPrint('[VoiceLog] Stopping recording...');
 
-        if (_speechToText.isListening) {
-          await _speechToText.stop();
-        }
+        // Stop audio recording
+        final path = await _audioRecorder.stop();
+        _recordedFilePath = path;
 
         _animationController.stop();
         _animationController.reset();
@@ -157,10 +126,26 @@ class _VoiceLogViewState extends State<VoiceLogView>
           setState(() => _state = RecordingState.processing);
         }
 
+        // Brief processing delay
         await Future.delayed(const Duration(milliseconds: 500));
 
-        if (mounted) {
-          setState(() => _state = RecordingState.complete);
+        // Start transcription
+        if (_recordedFilePath != null) {
+          if (mounted) {
+            setState(() => _state = RecordingState.transcribing);
+          }
+
+          await _transcribeAudioFile(_recordedFilePath!);
+
+          if (mounted) {
+            setState(() => _state = RecordingState.complete);
+          }
+        } else {
+          if (mounted) {
+            setState(() => _state = RecordingState.complete);
+            _transcriptionController.text =
+                'Recording failed. Please try again.';
+          }
         }
       }
     } catch (e) {
@@ -192,12 +177,14 @@ class _VoiceLogViewState extends State<VoiceLogView>
     final log = VoiceLog(
       date: _selectedDate,
       transcription: _transcriptionController.text,
+      audioPath: _recordedFilePath,
       createdAt: DateTime.now(),
     );
 
     await model.addVoiceLog(log);
     if (mounted) {
       _transcriptionController.clear();
+      _recordedFilePath = null;
       setState(() => _state = RecordingState.idle);
       ScaffoldMessenger.of(
         context,
@@ -205,9 +192,35 @@ class _VoiceLogViewState extends State<VoiceLogView>
     }
   }
 
+  Future<void> _transcribeAudioFile(String filePath) async {
+    try {
+      debugPrint('[VoiceLog] Starting transcription of: $filePath');
+
+      // Use TranscriptionService to transcribe the audio file
+      final transcription = await _transcriptionService.transcribeAudio(
+        filePath,
+      );
+
+      if (mounted) {
+        _transcriptionController.text = transcription;
+        debugPrint('[VoiceLog] Transcription complete: $transcription');
+      }
+    } catch (e) {
+      debugPrint('[VoiceLog] Transcription error: $e');
+      if (mounted) {
+        _transcriptionController.text =
+            'Transcription failed. Please edit manually.';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Transcription error: ${e.toString()}')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BaseView<FertilityViewModel>(
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
@@ -219,7 +232,7 @@ class _VoiceLogViewState extends State<VoiceLogView>
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
-              'Log Symptoms', // Matches design text
+              'Log Symptoms',
               style: TextStyle(
                 color: AppColors.darkText,
                 fontSize: 18.sp,
@@ -305,13 +318,14 @@ class _VoiceLogViewState extends State<VoiceLogView>
                         TextButton(
                           onPressed: () async {
                             try {
-                              _speechToText.cancel();
+                              await _audioRecorder.stop();
                               _animationController.stop();
                               _animationController.reset();
                               setState(() {
                                 _state = RecordingState.idle;
                                 _isToggling = false;
                                 _transcriptionController.clear();
+                                _recordedFilePath = null;
                               });
                             } catch (e) {
                               debugPrint('[VoiceLog] Error canceling: $e');
@@ -332,11 +346,30 @@ class _VoiceLogViewState extends State<VoiceLogView>
                 ),
                 SizedBox(height: 40.h),
 
-                // Transcription Box - Show during recording, processing or complete
-                if (_state == RecordingState.recording ||
-                    _state == RecordingState.processing ||
-                    _state == RecordingState.transcribing ||
-                    _state == RecordingState.complete) ...[
+                // Transcription Box - Show during transcribing or complete
+                if (_state == RecordingState.transcribing) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: AppColors.logoOrange),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Transcribing your note...',
+                        style: TextStyle(
+                          color: AppColors.mutedText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 32.h),
+                ],
+
+                if (_state == RecordingState.complete) ...[
                   _buildLabel('Transcription'),
                   SizedBox(height: 8.h),
                   Container(
@@ -493,7 +526,7 @@ class _VoiceLogViewState extends State<VoiceLogView>
           Container(
             padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2723B), // Orange
+              color: const Color(0xFFF2723B),
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: Icon(Icons.mic, color: Colors.white, size: 20.sp),
@@ -539,18 +572,6 @@ class _VoiceLogViewState extends State<VoiceLogView>
               ],
             ),
           ),
-          // IconButton(
-          //   onPressed: () {
-          //     if (log.id != null) {
-          //       model.deleteVoiceLog(log.id!);
-          //     }
-          //   },
-          //   icon: Icon(
-          //     Icons.delete_outline,
-          //     color: Colors.red[400],
-          //     size: 20.sp,
-          //   ),
-          // ),
         ],
       ),
     );

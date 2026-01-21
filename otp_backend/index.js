@@ -3,6 +3,8 @@ const axios = require('axios');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const admin = require('firebase-admin');
+const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
 
 const app = express();
@@ -18,6 +20,16 @@ app.use(cors({
 // Body parser MUST come before routes
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// --- MULTER SETUP ---
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+
+// --- CLOUDINARY SETUP ---
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  // API Key/Secret not required for basic unsigned uploads, but good to have if you ever switch to signed
+});
 
 // --- FIREBASE ADMIN SDK ---
 // IMPORTANT: Place your service-account.json in the same directory
@@ -202,6 +214,53 @@ app.post('/reset-password', async (req, res) => {
   } catch (error) {
     console.error('Reset Error:', error);
     return res.status(500).json({ success: false, message: 'Failed to reset password: ' + error.message });
+  }
+});
+
+/**
+ * Handle Profile Image Upload to Cloudinary and update Firebase
+ */
+app.post('/upload-profile-image', upload.single('image'), async (req, res) => {
+  try {
+    const { uid } = req.body;
+    
+    if (!uid) {
+      return res.status(400).json({ success: false, message: 'User UID is required' });
+    }
+    
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No image file provided' });
+    }
+
+    console.log(`Uploading image for user: ${uid}`);
+
+    // Convert buffer to base64 for Cloudinary upload
+    const fileBase64 = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+
+    // Upload to Cloudinary using the Unsigned Preset
+    const result = await cloudinary.uploader.upload(fileBase64, {
+      upload_preset: process.env.CLOUDINARY_UPLOAD_PRESET,
+      folder: 'profile_images',
+      public_id: uid, // Use UID to ensure user only has one active profile image
+      overwrite: true 
+    });
+
+    console.log('Cloudinary Upload Success:', result.secure_url);
+
+    // Update Firebase User Profile with the new URL
+    await admin.auth().updateUser(uid, {
+      photoURL: result.secure_url
+    });
+
+    return res.json({ 
+      success: true, 
+      message: 'Profile image updated successfully',
+      url: result.secure_url 
+    });
+
+  } catch (error) {
+    console.error('Upload Error:', error);
+    return res.status(500).json({ success: false, message: 'Upload failed: ' + error.message });
   }
 });
 

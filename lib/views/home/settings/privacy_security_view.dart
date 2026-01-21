@@ -3,6 +3,7 @@ import 'package:fertility_tracker/resources/colors.dart';
 import 'package:fertility_tracker/views/base.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fertility_tracker/views/startup/terms_conditions_screen.dart';
 
 class PrivacySecurityScreen extends StatelessWidget {
   const PrivacySecurityScreen({super.key});
@@ -54,9 +55,27 @@ class PrivacySecurityScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _buildOptionRow('Terms of service', () {}),
+                  _buildOptionRow('Terms of service', () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const TermsConditionsScreen(
+                          type: LegalContentType.terms,
+                        ),
+                      ),
+                    );
+                  }),
                   _buildDivider(),
-                  _buildOptionRow('Privacy policy', () {}),
+                  _buildOptionRow('Privacy policy', () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const TermsConditionsScreen(
+                          type: LegalContentType.privacy,
+                        ),
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),

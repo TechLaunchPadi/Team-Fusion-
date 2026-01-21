@@ -48,3 +48,6 @@ app.*.map.json
 otp_backend/.env
 otp_backend/service-account.json
 otp_backend/node_modules/
+
+# Environment variables (API keys, secrets)
+.env

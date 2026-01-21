@@ -16,6 +16,7 @@ class LogPeriodView extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = context.watch<AppLocalizations>();
     return BaseView<FertilityViewModel>(
+      autoDispose: false,
       builder: (context, model, child) {
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,

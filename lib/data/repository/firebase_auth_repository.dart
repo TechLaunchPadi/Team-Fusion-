@@ -1,8 +1,9 @@
 // ignore_for_file: avoid_print
 
 import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:fertility_tracker/controller/auth_vm.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fertility_tracker/service/firebase_auth_service.dart';
 import 'package:fertility_tracker/service/locator.dart';
@@ -332,61 +333,30 @@ class FirebaseAuthRepository {
         return {'success': false, 'message': 'Selected file does not exist'};
       }
 
-      // Upload to Firebase Storage
-      final storageRef = FirebaseStorage.instance
-          .ref()
-          .child('profile_images')
-          .child('${user.uid}.jpg');
+      // Upload to custom backend instead of Firebase Storage
+      final authVM = getIt<AuthViewModel>();
+      final dio = Dio();
 
-      print('Storage Path: ${storageRef.fullPath}');
-      print('Bucket: ${FirebaseStorage.instance.bucket}');
+      final fileName = 'profile_${user.uid}.jpg';
+      final formData = FormData.fromMap({
+        'uid': user.uid,
+        'image': await MultipartFile.fromFile(image.path, filename: fileName),
+      });
 
-      final uploadTask = storageRef.putFile(file);
-
-      // Listen to progress for debugging
-      uploadTask.snapshotEvents.listen(
-        (event) {
-          print('Upload Task State: ${event.state}');
-          print('Progress: ${event.bytesTransferred}/${event.totalBytes}');
-        },
-        onError: (e) {
-          print('Progress Stream Error: $e');
-        },
+      print(
+        'Uploading to backend: ${authVM.otpBackendUrl}/upload-profile-image',
       );
 
-      // Wait for completion
-      print('Awaiting upload task completion...');
-      final TaskSnapshot snapshot = await uploadTask;
-      print('Upload task completed. Final state: ${snapshot.state}');
+      final response = await dio.post(
+        '${authVM.otpBackendUrl}/upload-profile-image',
+        data: formData,
+      );
 
-      if (snapshot.state == TaskState.success) {
-        print('Upload success, attempting to get download URL...');
-        // Add a small delay and retry for getDownloadURL to handle eventual consistency
-        String downloadUrl = '';
-        int retryCount = 0;
-        while (retryCount < 3) {
-          try {
-            print('Getting download URL (attempt ${retryCount + 1})...');
-            downloadUrl = await storageRef.getDownloadURL();
-            print('Download URL obtained: $downloadUrl');
-            break;
-          } catch (e) {
-            print('GetDownloadURL attempt ${retryCount + 1} failed: $e');
-            retryCount++;
-            if (retryCount >= 3) {
-              print('All GetDownloadURL attempts failed.');
-              rethrow;
-            }
-            await Future.delayed(Duration(milliseconds: 1000 * retryCount));
-          }
-        }
-
-        // Update Firebase Profile
-        print('Updating Firebase profile photo...');
-        await _authService.updateProfilePhoto(downloadUrl);
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final downloadUrl = response.data['url'];
+        print('Upload success, URL: $downloadUrl');
 
         // Update Local Cache
-        print('Updating local cache...');
         await userServices.cache.setStringPreference('photo_url', downloadUrl);
 
         return {
@@ -395,21 +365,11 @@ class FirebaseAuthRepository {
           'url': downloadUrl,
         };
       } else {
-        print('Upload failed with state: ${snapshot.state}');
         return {
           'success': false,
-          'message': 'Upload failed with state: ${snapshot.state}',
+          'message': response.data['message'] ?? 'Upload failed',
         };
       }
-    } on FirebaseException catch (e) {
-      print('Firebase Storage Error Code: ${e.code}');
-      print('Firebase Storage Error Message: ${e.message}');
-      print('Firebase Storage Error Plugin: ${e.plugin}');
-      return {
-        'success': false,
-        'message': _getStorageErrorMessage(e.code),
-        'errorCode': e.code,
-      };
     } catch (e, stackTrace) {
       print('Error uploading profile image: $e');
       print('Stack trace: $stackTrace');
@@ -508,24 +468,6 @@ class FirebaseAuthRepository {
         return 'Firebase SMS billing is not enabled for this project. Please upgrade to the Blaze plan.';
       default:
         return 'An unexpected error occurred. Please try again.';
-    }
-  }
-
-  /// Map Firebase Storage error codes to user-friendly messages
-  String _getStorageErrorMessage(String errorCode) {
-    switch (errorCode) {
-      case 'object-not-found':
-        return 'The profile image could not be found on the server. The upload may have failed or was cancelled.';
-      case 'unauthorized':
-        return 'You do not have permission to upload this image. Please check your account.';
-      case 'canceled':
-        return 'The upload was cancelled.';
-      case 'quota-exceeded':
-        return 'Storage quota exceeded. Please contact support.';
-      case 'retry-limit-exceeded':
-        return 'The operation timed out. Please check your internet connection and try again.';
-      default:
-        return 'A storage error occurred ($errorCode). Please try again.';
     }
   }
 

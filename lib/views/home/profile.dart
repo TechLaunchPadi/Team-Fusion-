@@ -97,7 +97,7 @@ class Profile extends StatelessWidget {
                               child: Container(
                                 padding: EdgeInsets.all(6.w),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: const Color(0xFFE84279),
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
@@ -107,9 +107,9 @@ class Profile extends StatelessWidget {
                                   ],
                                 ),
                                 child: Icon(
-                                  Icons.camera_alt,
+                                  Icons.camera_alt_outlined,
                                   size: 20.sp,
-                                  color: const Color(0xFFE84279),
+                                  color: Colors.white,
                                 ),
                               ),
                             ),

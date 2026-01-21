@@ -204,13 +204,23 @@ class AuthViewModel extends BaseViewModel {
             formattedPhone,
           );
 
+          // Clear cycle setup flag for new user - they must complete cycle details
+          await userService.cache.setBoolPreference(
+            'cycle_setup_completed',
+            false,
+          );
+
+          // Sign out the user immediately - they must verify OTP first
+          await FirebaseAuth.instance.signOut();
+
           stopLoader();
           showCustomToast(
             "Registration Successful",
             toastType: ToastType.success,
           );
 
-          navigationService.pushToAndRemoveUntil(const FirebaseLoginScreen());
+          // Send OTP for account verification
+          await processSendSignupOtp(email: email.text.trim());
         }
       } else {
         stopLoader();
@@ -338,6 +348,83 @@ class AuthViewModel extends BaseViewModel {
     } catch (e) {
       stopLoader();
       showCustomToast("Error: ${e.toString()}", toastType: ToastType.error);
+    }
+  }
+
+  Future processSendSignupOtp({required String email}) async {
+    try {
+      startLoader();
+      final userEmail = email.trim();
+
+      final response = await http.post(
+        Uri.parse('$otpBackendUrl/send-otp'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': userEmail, 'purpose': 'signup'}),
+      );
+
+      stopLoader();
+      final data = jsonDecode(response.body);
+
+      if (data['success']) {
+        showCustomToast(
+          "A verification code has been sent to your email",
+          toastType: ToastType.success,
+        );
+
+        print("DEBUG OTP: ${data['debug_code']}");
+
+        navigationService.pushToAndRemoveUntil(
+          FirebaseOtpVerificationScreen(
+            email: userEmail,
+            isAccountVerification: true,
+          ),
+        );
+      } else {
+        showCustomToast(
+          data['message'] ?? "Failed to send OTP",
+          toastType: ToastType.error,
+        );
+      }
+    } catch (e) {
+      stopLoader();
+      showCustomToast("Error: ${e.toString()}", toastType: ToastType.error);
+    }
+  }
+
+  Future processVerifySignupOtp({
+    required String email,
+    required String smsCode,
+  }) async {
+    try {
+      startLoader();
+      final userEmail = email.trim();
+
+      final response = await http.post(
+        Uri.parse('$otpBackendUrl/verify-otp'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'identifier': userEmail, 'otp': smsCode}),
+      );
+
+      stopLoader();
+      final data = jsonDecode(response.body);
+
+      if (data['success']) {
+        showCustomToast(
+          "Account verified successfully!",
+          toastType: ToastType.success,
+        );
+        navigationService.pushToAndRemoveUntil(const CycleDetailsView());
+      } else {
+        errorMessage =
+            data['message'] ?? "Incorrect OTP code. Please try again.";
+        showCustomToast(errorMessage!, toastType: ToastType.error);
+        notifyListeners();
+      }
+    } catch (e) {
+      stopLoader();
+      errorMessage = "Verification failed: ${e.toString()}";
+      showCustomToast(errorMessage!, toastType: ToastType.error);
+      notifyListeners();
     }
   }
 
@@ -544,6 +631,10 @@ class AuthViewModel extends BaseViewModel {
   Future processLogout() async {
     try {
       startLoader();
+
+      // Clear cycle setup flag on logout
+      await cache.setBoolPreference('cycle_setup_completed', false);
+
       await firebaseAuthRepo.signOut();
       if (!isDisposed) {
         stopLoader();
