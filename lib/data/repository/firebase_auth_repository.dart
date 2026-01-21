@@ -370,6 +370,15 @@ class FirebaseAuthRepository {
           'message': response.data['message'] ?? 'Upload failed',
         };
       }
+    } on DioException catch (e) {
+      print('Dio error uploading profile image: ${e.message}');
+      String errorMessage = 'Failed to upload profile image';
+
+      if (e.response != null && e.response?.data is Map) {
+        errorMessage = e.response?.data['message'] ?? errorMessage;
+      }
+
+      return {'success': false, 'message': errorMessage};
     } catch (e, stackTrace) {
       print('Error uploading profile image: $e');
       print('Stack trace: $stackTrace');

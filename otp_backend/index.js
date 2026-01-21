@@ -26,9 +26,16 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
 // --- CLOUDINARY SETUP ---
+console.log('Initializing Cloudinary...');
+console.log('Cloud Name:', process.env.CLOUDINARY_CLOUD_NAME || 'Missing');
+console.log('API Key:', process.env.CLOUDINARY_API_KEY ? 'Present' : 'Missing');
+console.log('API Secret:', process.env.CLOUDINARY_API_SECRET ? 'Present' : 'Missing');
+console.log('Upload Preset:', process.env.CLOUDINARY_UPLOAD_PRESET || 'Not Set');
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  // API Key/Secret not required for basic unsigned uploads, but good to have if you ever switch to signed
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 // --- FIREBASE ADMIN SDK ---
@@ -237,13 +244,20 @@ app.post('/upload-profile-image', upload.single('image'), async (req, res) => {
     // Convert buffer to base64 for Cloudinary upload
     const fileBase64 = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
 
-    // Upload to Cloudinary using the Unsigned Preset
-    const result = await cloudinary.uploader.upload(fileBase64, {
-      upload_preset: process.env.CLOUDINARY_UPLOAD_PRESET,
+    // Upload to Cloudinary using the Unsigned Preset (now with API Key/Secret for custom public_id)
+    const uploadOptions = {
       folder: 'profile_images',
       public_id: uid, // Use UID to ensure user only has one active profile image
-      overwrite: true 
-    });
+      overwrite: true,
+      resource_type: 'auto'
+    };
+
+    // Only add upload_preset if it's defined in environment
+    if (process.env.CLOUDINARY_UPLOAD_PRESET) {
+      uploadOptions.upload_preset = process.env.CLOUDINARY_UPLOAD_PRESET;
+    }
+
+    const result = await cloudinary.uploader.upload(fileBase64, uploadOptions);
 
     console.log('Cloudinary Upload Success:', result.secure_url);
 
@@ -260,7 +274,13 @@ app.post('/upload-profile-image', upload.single('image'), async (req, res) => {
 
   } catch (error) {
     console.error('Upload Error:', error);
-    return res.status(500).json({ success: false, message: 'Upload failed: ' + error.message });
+    // Log more specific error details if available from Cloudinary or Firebase
+    const errorMessage = error.message || 'Unknown error during upload';
+    return res.status(500).json({ 
+      success: false, 
+      message: 'Upload failed: ' + errorMessage,
+      details: error.http_code ? `Cloudinary Error ${error.http_code}` : null
+    });
   }
 });
 
