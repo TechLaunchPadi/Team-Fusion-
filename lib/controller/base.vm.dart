@@ -13,6 +13,9 @@ enum ViewState { Idle, Loading, Success, Error }
 class BaseViewModel extends ChangeNotifier {
   ViewState _viewState = ViewState.Idle;
   String? errorMessage;
+  bool _hasNetworkError = false;
+
+  bool get hasNetworkError => _hasNetworkError;
   NavigationService navigationService = getIt<NavigationService>();
   AuthRepository authRepo = getIt<AuthRepository>();
   FirebaseAuthRepository firebaseAuthRepo = getIt<FirebaseAuthRepository>();
@@ -50,6 +53,15 @@ class BaseViewModel extends ChangeNotifier {
 
   void setError(String? error) {
     errorMessage = error;
+    _hasNetworkError = false;
+    notifyListeners();
+  }
+
+  void setNetworkError(bool value) {
+    _hasNetworkError = value;
+    if (value) {
+      errorMessage = "Please check your internet connection";
+    }
     notifyListeners();
   }
 
@@ -58,6 +70,7 @@ class BaseViewModel extends ChangeNotifier {
   void startLoader() {
     if (!isLoading) {
       isLoading = true;
+      _hasNetworkError = false;
       viewState = ViewState.Loading;
     }
   }

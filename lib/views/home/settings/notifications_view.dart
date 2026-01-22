@@ -21,7 +21,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  bool _isLoading = true;
   NotificationPreferences _preferences = NotificationPreferences();
 
   @override
@@ -46,14 +45,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           _preferences = NotificationPreferences.fromJson(
             doc.data()!['notification_settings'],
           );
-          _isLoading = false;
         });
-      } else {
-        setState(() => _isLoading = false);
       }
     } catch (e) {
       print('Error loading notification preferences: $e');
-      setState(() => _isLoading = false);
     }
   }
 
@@ -106,7 +101,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  Future<void> _toggleSetting(String setting, bool value) async {
+  Future<void> _toggleSetting(
+    String setting,
+    bool value,
+    FertilityViewModel model,
+  ) async {
     // Request permissions first
     if (value && !await _notificationService.requestPermissions()) {
       if (mounted) {
@@ -117,6 +116,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return;
     }
 
+    model.startLoader();
     setState(() {
       switch (setting) {
         case 'period_reminder':
@@ -136,6 +136,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     await _savePreferences();
     await _scheduleNotifications();
+    model.stopLoader();
   }
 
   @override
@@ -173,47 +174,45 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
           ),
-          body: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                  padding: EdgeInsets.all(20.w),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: AppColors.inputSideColor.withOpacity(0.5),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        _buildToggleRow(
-                          'Period reminder',
-                          _preferences.periodReminder,
-                          (v) => _toggleSetting('period_reminder', v),
-                        ),
-                        _buildDivider(),
-                        _buildToggleRow(
-                          'Fertile window alerts',
-                          _preferences.fertileWindowAlerts,
-                          (v) => _toggleSetting('fertile_window', v),
-                        ),
-                        _buildDivider(),
-                        _buildToggleRow(
-                          'Ovulation Day',
-                          _preferences.ovulationDay,
-                          (v) => _toggleSetting('ovulation_day', v),
-                        ),
-                        _buildDivider(),
-                        _buildToggleRow(
-                          'Log Mood and Symptoms',
-                          _preferences.logMoodSymptoms,
-                          (v) => _toggleSetting('log_mood_symptoms', v),
-                        ),
-                      ],
-                    ),
-                  ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(20.w),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: AppColors.inputSideColor.withOpacity(0.5),
                 ),
+              ),
+              child: Column(
+                children: [
+                  _buildToggleRow(
+                    'Period reminder',
+                    _preferences.periodReminder,
+                    (v) => _toggleSetting('period_reminder', v, model),
+                  ),
+                  _buildDivider(),
+                  _buildToggleRow(
+                    'Fertile window alerts',
+                    _preferences.fertileWindowAlerts,
+                    (v) => _toggleSetting('fertile_window', v, model),
+                  ),
+                  _buildDivider(),
+                  _buildToggleRow(
+                    'Ovulation Day',
+                    _preferences.ovulationDay,
+                    (v) => _toggleSetting('ovulation_day', v, model),
+                  ),
+                  _buildDivider(),
+                  _buildToggleRow(
+                    'Log Mood and Symptoms',
+                    _preferences.logMoodSymptoms,
+                    (v) => _toggleSetting('log_mood_symptoms', v, model),
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );

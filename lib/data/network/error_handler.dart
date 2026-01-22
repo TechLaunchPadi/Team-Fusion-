@@ -3,26 +3,37 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../../../utils/snack_message.dart';
+import '../../../resources/events.dart';
+import 'package:fertility_tracker/service/locator.dart';
+import 'package:fertility_tracker/service/user_services.dart';
 
 // This handles the errors in the app i made use of DioError
-void handleError(dynamic error) {
+bool handleError(dynamic error) {
   if (error is DioException) {
     switch (error.type) {
       case DioExceptionType.cancel:
-        // showCustomToast("Request to API server was cancelled");
         print("Request to API server was cancelled");
-        break;
+        return false;
       case DioExceptionType.connectionTimeout:
         showCustomToast("Connection timeout with API server");
         print("Connection timeout with API server");
-        break;
+        getIt<UserServices>().cache.eventBus?.fire(
+          const ApplicationEvent("network_error", "network_error"),
+        );
+        return true;
       case DioExceptionType.connectionError:
-        showCustomToast("Please Enable Internet Connect To Use Arbiter ");
-        break;
+        showCustomToast("Please check your internet connection");
+        getIt<UserServices>().cache.eventBus?.fire(
+          const ApplicationEvent("network_error", "network_error"),
+        );
+        return true;
       case DioExceptionType.receiveTimeout:
-        // showCustomToast("Receive timeout in connection with API server");
+        showCustomToast("Receive timeout in connection with API server");
         print("Receive timeout in connection with API server");
-        break;
+        getIt<UserServices>().cache.eventBus?.fire(
+          const ApplicationEvent("network_error", "network_error"),
+        );
+        return true;
       case DioExceptionType.badResponse:
         final errorData = error.response?.data;
         if (errorData != null) {
@@ -56,15 +67,18 @@ void handleError(dynamic error) {
           showCustomToast("An unexpected error occurred");
           print("An unexpected error occurred");
         }
-        break;
+        return false;
       case DioExceptionType.sendTimeout:
-        // showCustomToast("Send timeout in connection with API server");
+        showCustomToast("Send timeout in connection with API server");
         print("Send timeout in connection with API server");
-        break;
+        getIt<UserServices>().cache.eventBus?.fire(
+          const ApplicationEvent("network_error", "network_error"),
+        );
+        return true;
       default:
         showCustomToast("Something went wrong");
         print("Something went wrong");
-        break;
+        return false;
     }
   } else {
     var errorString = error.toString();
@@ -73,10 +87,10 @@ void handleError(dynamic error) {
       var nameJson = json['message'];
       showCustomToast(nameJson);
       print(nameJson);
-      throw nameJson;
     } catch (e) {
       showCustomToast("An unexpected error occurred");
       print("An unexpected error occurred: $e");
     }
+    return false;
   }
 }

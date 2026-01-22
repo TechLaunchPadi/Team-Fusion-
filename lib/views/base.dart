@@ -9,6 +9,7 @@ import 'package:fertility_tracker/data/https.dart';
 
 import 'package:provider/provider.dart';
 import '../../utils/widget_extensions.dart';
+import '../utils/no_network_widget.dart';
 
 import '../resources/colors.dart';
 //import 'package:lottie/src/lottie.dart';
@@ -54,6 +55,9 @@ class _BaseViewState<T extends BaseViewModel> extends State<BaseView<T>> {
   listenForEvents() {
     subscription = userServices.cache.eventBus!.on<ApplicationEvent>().listen(
       (event) {
+        if (event.type == "network_error") {
+          model.setNetworkError(true);
+        }
         if (widget.onListenForEvent != null) {
           widget.onListenForEvent!(model, event);
         }
@@ -87,6 +91,15 @@ class _BaseViewState<T extends BaseViewModel> extends State<BaseView<T>> {
         builder: (context, model, __) => Stack(
           children: [
             widget.builder!.call(context, model, __),
+            if (model.hasNetworkError)
+              NoNetworkWidget(
+                onRetry: () {
+                  model.setNetworkError(false);
+                  if (widget.onModelReady != null) {
+                    widget.onModelReady!(model);
+                  }
+                },
+              ),
             if (model.isLoading)
               Stack(
                 children: [
