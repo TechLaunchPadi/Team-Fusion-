@@ -21,13 +21,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  run();
+  await run();
 }
 
 Future run() async {
   Config.appFlavor = Flavor.DEVELOPMENT;
   setupLocator();
-  getIt<AppData>().init();
+  await getIt<AppData>().init();
   runApp(const MyApp());
   //setup dependency injector
 }
@@ -105,7 +105,7 @@ class AuthWrapper extends StatelessWidget {
         // Show loading indicator while checking auth state
         if (authProvider.isLoading) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(child: CircularProgressIndicator.adaptive()),
           );
         }
 

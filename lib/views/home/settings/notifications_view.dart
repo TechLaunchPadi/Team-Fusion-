@@ -149,8 +149,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             backgroundColor: Colors.white,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios,
+              icon: Icon(
+                Icons.adaptive.arrow_back,
                 color: AppColors.darkText,
                 size: 20,
               ),
@@ -237,11 +237,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               color: AppColors.darkText,
             ),
           ),
-          Switch(
+          Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: Colors.white,
-            activeTrackColor: const Color(0xFF6D597A),
+            activeColor: const Color(0xFF6D597A),
+            activeTrackColor: const Color(0xFF6D597A).withOpacity(0.5),
             inactiveThumbColor: Colors.white,
             inactiveTrackColor: Colors.grey[300],
           ),

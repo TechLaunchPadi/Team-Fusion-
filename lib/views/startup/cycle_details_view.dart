@@ -99,15 +99,13 @@ class CycleDetailsView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Switch(
+                    Switch.adaptive(
                       value: model.irregularCycle,
                       onChanged: (val) {
                         model.irregularCycle = val;
                         model.notifyListeners();
                       },
-                      activeThumbColor: const Color(
-                        0xFFBF6741,
-                      ), // Onboarding Card color or similar warm tone
+                      activeColor: const Color(0xFFBF6741),
                       activeTrackColor: const Color(
                         0xFFBF6741,
                       ).withOpacity(0.5),

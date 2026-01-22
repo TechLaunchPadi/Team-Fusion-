@@ -58,23 +58,23 @@ class AppData {
   }
 
   int? getIntPreference(String key) {
-    return prefs!.getInt(key);
+    return prefs?.getInt(key);
   }
 
   String? getStringPreference(String key) {
-    return prefs!.getString(key);
+    return prefs?.getString(key);
   }
 
   List<String>? getStringListPreference(String key) {
-    return prefs!.getStringList(key);
+    return prefs?.getStringList(key);
   }
 
   double? getDoublePreference(String key) {
-    return prefs!.getDouble(key);
+    return prefs?.getDouble(key);
   }
 
   bool? getBoolPreference(String key) {
-    return prefs!.getBool(key);
+    return prefs?.getBool(key);
   }
 
   Future<bool> removePreference(String key) async {

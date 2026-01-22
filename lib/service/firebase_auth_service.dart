@@ -2,6 +2,7 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
 
 /// Firebase Authentication Service
 /// Handles all Firebase authentication operations including:
@@ -73,11 +74,13 @@ class FirebaseAuthService {
   /// Sign in with Google
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      // Ensure the plugin is initialized with the server client ID for Android
-      await _googleSignIn.initialize(
-        serverClientId:
-            '341319749744-bk1a80gan5cebprvc3sjkpm8r4pco7u7.apps.googleusercontent.com',
-      );
+      // Ensure the plugin is initialized correctly for the platform
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await _googleSignIn.initialize(
+          serverClientId:
+              '341319749744-bk1a80gan5cebprvc3sjkpm8r4pco7u7.apps.googleusercontent.com',
+        );
+      }
 
       // Trigger the Google Sign-In flow (authentication)
       final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();

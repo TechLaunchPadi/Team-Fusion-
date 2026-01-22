@@ -37,8 +37,8 @@ class _UpdateNameScreenState extends State<UpdateNameScreen> {
             backgroundColor: Colors.white,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios,
+              icon: Icon(
+                Icons.adaptive.arrow_back,
                 color: AppColors.darkText,
                 size: 20,
               ),

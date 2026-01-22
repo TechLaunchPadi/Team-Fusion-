@@ -99,8 +99,10 @@ class _BaseViewState<T extends BaseViewModel> extends State<BaseView<T>> {
                     ),
                   ),
                   const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.fertilebutton,
+                    child: CircularProgressIndicator.adaptive(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.fertilebutton,
+                      ),
                     ),
                   ),
                 ],

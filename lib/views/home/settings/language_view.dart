@@ -23,8 +23,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
             backgroundColor: Colors.white,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios,
+              icon: Icon(
+                Icons.adaptive.arrow_back,
                 color: AppColors.darkText,
                 size: 20,
               ),
@@ -106,7 +106,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               SizedBox(
                 width: 20.w,
                 height: 20.w,
-                child: const CircularProgressIndicator(strokeWidth: 2),
+                child: const CircularProgressIndicator.adaptive(strokeWidth: 2),
               )
             else
               Container(

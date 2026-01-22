@@ -131,8 +131,10 @@ class AppButton extends StatelessWidget {
               SizedBox(
                 width: 16.w,
                 height: 16.h,
-                child: CircularProgressIndicator(
-                  color: loadingColor ?? _color,
+                child: CircularProgressIndicator.adaptive(
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    loadingColor ?? _color,
+                  ),
                   strokeWidth: 3,
                 ),
               ),
