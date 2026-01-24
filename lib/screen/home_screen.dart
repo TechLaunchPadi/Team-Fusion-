@@ -57,8 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return BaseView<FertilityViewModel>(
       autoDispose: false,
+      showLoader: false,
       builder: (context, fertilityModel, child) => BaseView<AuthViewModel>(
         autoDispose: false,
+        showLoader: false,
         onModelReady: (model) {
           // No specific action defined for onModelReady in the instruction,
           // so leaving it empty as per the provided snippet structure.

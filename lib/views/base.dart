@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:fertility_tracker/data/https.dart';
 
 import 'package:provider/provider.dart';
-import '../../utils/widget_extensions.dart';
+import '../utils/widget_extensions.dart';
 import '../utils/no_network_widget.dart';
 
 import '../resources/colors.dart';
@@ -22,6 +22,7 @@ class BaseView<T extends BaseViewModel> extends StatefulWidget {
   final Function(T)? onModelDispose;
   final Color color;
   final bool autoDispose;
+  final bool showLoader;
   const BaseView({
     super.key,
     this.builder,
@@ -30,6 +31,7 @@ class BaseView<T extends BaseViewModel> extends StatefulWidget {
     this.color = AppColors.white,
     this.onModelDispose,
     this.autoDispose = true,
+    this.showLoader = true,
   });
 
   @override
@@ -100,7 +102,7 @@ class _BaseViewState<T extends BaseViewModel> extends State<BaseView<T>> {
                   }
                 },
               ),
-            if (model.isLoading)
+            if (model.isLoading && widget.showLoader)
               Stack(
                 children: [
                   SizedBox(

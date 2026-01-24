@@ -226,14 +226,6 @@ class TermsConditionsScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'PRIVACY POLICY',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: AppColors.headertext,
-          ),
-        ),
         SizedBox(height: 24.h),
         _buildSection(
           'Overview',

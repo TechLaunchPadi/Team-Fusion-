@@ -38,7 +38,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       imagePath: 'assets/images/language.png',
       title: 'Fertility Guidance in\nYour Language',
       description:
-          'Access fertility tips and cycle guidance in English, Pidgin, Yoruba, Hausa, Igbo, with audio support.',
+          'Access fertility tips and cycle guidance in English, Pidgin, with audio support.',
     ),
     OnboardingPage(
       imagePath: 'assets/images/setup.png',

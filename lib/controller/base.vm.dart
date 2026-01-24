@@ -67,12 +67,14 @@ class BaseViewModel extends ChangeNotifier {
 
   bool isLoading = false;
 
-  void startLoader() {
+  bool startLoader() {
     if (!isLoading) {
       isLoading = true;
       _hasNetworkError = false;
       viewState = ViewState.Loading;
+      return true;
     }
+    return false;
   }
 
   void stopLoader() {

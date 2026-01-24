@@ -70,38 +70,43 @@ class FertilityViewModel extends BaseViewModel {
   final TextEditingController periodNotes = TextEditingController();
 
   Future<void> init() async {
-    isFetchingData = true;
-    notifyListeners();
-    cycleDetails = await _repository.getCycleDetails();
-    print(
-      '[FertilityVM] Init: cycleDetails loaded - LMP: ${cycleDetails?.lmpDate}',
-    );
+    try {
+      isFetchingData = true;
+      notifyListeners();
+      cycleDetails = await _repository.getCycleDetails();
+      print(
+        '[FertilityVM] Init: cycleDetails loaded - LMP: ${cycleDetails?.lmpDate}',
+      );
 
-    // Cancel existing subscriptions before creating new ones
-    await cancelSubscriptions();
+      // Cancel existing subscriptions before creating new ones
+      await cancelSubscriptions();
 
-    _periodLogsSubscription = _repository.getPeriodLogs().listen((logs) {
-      print('[FertilityVM] Stream: Received ${logs.length} period logs');
-      periodLogs = logs;
-      // Sync cycle details whenever period logs change
-      _syncCycleDetailsWithLogs(logs);
-      print('[FertilityVM] Stream: About to notify listeners');
+      _periodLogsSubscription = _repository.getPeriodLogs().listen((logs) {
+        print('[FertilityVM] Stream: Received ${logs.length} period logs');
+        periodLogs = logs;
+        // Sync cycle details whenever period logs change
+        _syncCycleDetailsWithLogs(logs);
+        print('[FertilityVM] Stream: About to notify listeners');
+        notifyListeners();
+      });
+      _moodLogsSubscription = _repository.getMoodLogs().listen((logs) {
+        moodLogs = logs;
+        notifyListeners();
+      });
+      _symptomLogsSubscription = _repository.getSymptomLogs().listen((logs) {
+        symptomLogs = logs;
+        notifyListeners();
+      });
+      _voiceLogsSubscription = _repository.getVoiceLogs().listen((logs) {
+        voiceLogs = logs;
+        notifyListeners();
+      });
+    } catch (e) {
+      print("Error initializing fertility data: $e");
+    } finally {
+      isFetchingData = false;
       notifyListeners();
-    });
-    _moodLogsSubscription = _repository.getMoodLogs().listen((logs) {
-      moodLogs = logs;
-      notifyListeners();
-    });
-    _symptomLogsSubscription = _repository.getSymptomLogs().listen((logs) {
-      symptomLogs = logs;
-      notifyListeners();
-    });
-    _voiceLogsSubscription = _repository.getVoiceLogs().listen((logs) {
-      voiceLogs = logs;
-      notifyListeners();
-    });
-    isFetchingData = false;
-    notifyListeners();
+    }
   }
 
   Future<void> cancelSubscriptions() async {
@@ -117,7 +122,7 @@ class FertilityViewModel extends BaseViewModel {
 
   // Cycle Details Operations (Onboarding)
   Future<void> saveCycleDetails() async {
-    startLoader();
+    if (!startLoader()) return;
     try {
       final lmp = DateFormat('MM/dd/yyyy').parse(lmpDateController.text);
       final cycleLen = int.parse(cycleLengthController.text);
@@ -141,12 +146,12 @@ class FertilityViewModel extends BaseViewModel {
       // Save local flag for navigation
       await cache.setBoolPreference('cycle_setup_completed', true);
 
-      stopLoader();
       notifyListeners();
     } catch (e) {
-      stopLoader();
       print("Error saving cycle details: $e");
       rethrow;
+    } finally {
+      stopLoader();
     }
   }
 
@@ -155,7 +160,7 @@ class FertilityViewModel extends BaseViewModel {
     print(
       '[FertilityVM] addPeriodLog: Starting - Date: $selectedPeriodStartDate',
     );
-    startLoader();
+    if (!startLoader()) return;
     try {
       final log = PeriodLog(
         startDate: selectedPeriodStartDate,
@@ -182,12 +187,13 @@ class FertilityViewModel extends BaseViewModel {
       notifyListeners();
     } catch (e) {
       print("Error adding period log: $e");
+    } finally {
+      stopLoader();
     }
-    stopLoader();
   }
 
   Future<void> deletePeriodLog(String id) async {
-    startLoader();
+    if (!startLoader()) return;
     try {
       await _repository.deletePeriodLog(id);
       // Update local state immediately
@@ -196,8 +202,9 @@ class FertilityViewModel extends BaseViewModel {
       notifyListeners();
     } catch (e) {
       print("Error deleting period log: $e");
+    } finally {
+      stopLoader();
     }
-    stopLoader();
   }
 
   Future<void> _syncCycleDetailsWithLogs(List<PeriodLog> allLogs) async {
@@ -331,17 +338,22 @@ class FertilityViewModel extends BaseViewModel {
   // Mood Log Operations
   Future<void> addMoodLog() async {
     if (selectedMoods.isEmpty) return;
-    startLoader();
-    final log = MoodLog(
-      date: selectedMoodDate,
-      moods: selectedMoods,
-      createdAt: DateTime.now(),
-    );
-    await _repository.addMoodLog(log);
-    selectedMoodDate = DateTime.now();
-    selectedMoods = [];
-    notifyListeners();
-    stopLoader();
+    if (!startLoader()) return;
+    try {
+      final log = MoodLog(
+        date: selectedMoodDate,
+        moods: selectedMoods,
+        createdAt: DateTime.now(),
+      );
+      await _repository.addMoodLog(log);
+      selectedMoodDate = DateTime.now();
+      selectedMoods = [];
+      notifyListeners();
+    } catch (e) {
+      print("Error adding mood log: $e");
+    } finally {
+      stopLoader();
+    }
   }
 
   void toggleMood(MoodType mood) {
@@ -371,17 +383,22 @@ class FertilityViewModel extends BaseViewModel {
   // Symptom Log Operations
   Future<void> addSymptomLog() async {
     if (selectedSymptoms.isEmpty) return;
-    startLoader();
-    final log = SymptomLog(
-      date: selectedSymptomDate,
-      symptoms: selectedSymptoms,
-      createdAt: DateTime.now(),
-    );
-    await _repository.addSymptomLog(log);
-    selectedSymptomDate = DateTime.now();
-    selectedSymptoms = [];
-    notifyListeners();
-    stopLoader();
+    if (!startLoader()) return;
+    try {
+      final log = SymptomLog(
+        date: selectedSymptomDate,
+        symptoms: selectedSymptoms,
+        createdAt: DateTime.now(),
+      );
+      await _repository.addSymptomLog(log);
+      selectedSymptomDate = DateTime.now();
+      selectedSymptoms = [];
+      notifyListeners();
+    } catch (e) {
+      print("Error adding symptom log: $e");
+    } finally {
+      stopLoader();
+    }
   }
 
   void toggleSymptom(SymptomType symptom) {
@@ -404,7 +421,7 @@ class FertilityViewModel extends BaseViewModel {
   }
 
   Future<void> saveCalendarLogs() async {
-    startLoader();
+    if (!startLoader()) return;
     try {
       if (selectedMoods.isNotEmpty) {
         await addMoodLog();
@@ -414,29 +431,32 @@ class FertilityViewModel extends BaseViewModel {
       }
     } catch (e) {
       print("Error saving calendar logs: $e");
+    } finally {
+      stopLoader();
     }
-    stopLoader();
   }
 
   // Voice Log Operations
   Future<void> addVoiceLog(VoiceLog log) async {
-    startLoader();
+    if (!startLoader()) return;
     try {
       await _repository.addVoiceLog(log);
     } catch (e) {
       print("Error adding voice log: $e");
+    } finally {
+      stopLoader();
     }
-    stopLoader();
   }
 
   Future<void> deleteVoiceLog(String id) async {
-    startLoader();
+    if (!startLoader()) return;
     try {
       await _repository.deleteVoiceLog(id);
     } catch (e) {
       print("Error deleting voice log: $e");
+    } finally {
+      stopLoader();
     }
-    stopLoader();
   }
 
   int get currentDay => cycleDetails != null
